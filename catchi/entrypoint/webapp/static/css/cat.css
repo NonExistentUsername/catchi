@@ -1,0 +1,278 @@
+/* ---------- Cat view (pixel-art room scene) ---------- */
+.cat-stage {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Simple, symmetrical cat stage: soft wall + floor band + contact shadow.
+   (A richer room scene is intentionally deferred to a later design pass.) */
+.cat-room {
+  position: relative;
+  width: 100%;
+  height: 200px;
+  background: linear-gradient(
+    180deg,
+    var(--stage) 0%,
+    var(--stage) 64%,
+    var(--floor) 64%,
+    var(--floor) 100%
+  );
+}
+/* Soft contact shadow under the cat's feet. */
+.cat-room::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; margin: 0 auto;
+  bottom: 30px;
+  width: 104px;
+  height: 14px;
+  background: rgba(70, 50, 30, 0.16);
+  border-radius: 50%;
+  filter: blur(0.5px);
+  z-index: 1;
+}
+
+/* Sprite is centered via auto-margins (NOT transform) so the per-stage
+   transform: scale() rules below stay in control of sizing. */
+.sprite {
+  width: 160px;
+  height: 160px;
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: auto 160px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.cat-room .sprite {
+  position: absolute;
+  left: 0; right: 0; margin: 0 auto;
+  bottom: 26px;
+  transform-origin: bottom center;
+  z-index: 2;
+}
+
+/* ---------- Header ---------- */
+.cat-header {
+  text-align: center;
+  padding: 12px 14px 16px;
+}
+.cat-header h1 {
+  margin: 0;
+  font-size: 24px;
+}
+.cat-name {
+  cursor: pointer;
+  user-select: none;
+}
+.cat-name:focus-visible {
+  outline: var(--u) solid var(--accent-line);
+  outline-offset: 3px;
+}
+.rename-form {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+  margin: 8px auto 0;
+  max-width: 320px;
+  flex-wrap: wrap;
+}
+.rename-input {
+  flex: 1 1 140px;
+  min-width: 0;
+  font: inherit;
+  font-size: 18px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 0;
+  background: var(--panel-2);
+  color: var(--ink);
+  --line: var(--line-soft);
+  box-shadow:
+    0 calc(-1 * var(--u)) 0 0 var(--line),
+    0 var(--u) 0 0 var(--line),
+    calc(-1 * var(--u)) 0 0 0 var(--line),
+    var(--u) 0 0 0 var(--line),
+    inset 0 var(--u) 0 0 var(--lo);
+}
+.cat-meta {
+  display: flex;
+  gap: 12px;          /* +6px to clear each chip's pixel-border shadow */
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+/* ---------- Pixel chips/badges ---------- */
+.breed {
+  color: var(--ink-soft);
+  text-transform: capitalize;
+  font-size: 14px;
+  align-self: center;
+}
+.mood,
+.sleeping-badge,
+.life-stage-badge,
+.age-badge,
+.level-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 4px 8px;
+  color: var(--ink);
+  background: var(--panel-2);
+  --line: var(--line-soft);
+  border-radius: 0;
+  box-shadow:
+    0 calc(-1 * var(--u)) 0 0 var(--line),
+    0 var(--u) 0 0 var(--line),
+    calc(-1 * var(--u)) 0 0 0 var(--line),
+    var(--u) 0 0 0 var(--line);
+}
+.mood { text-transform: capitalize; }
+.sleeping-badge { --line: var(--thirst-line); color: var(--thirst-line); }
+.life-stage-badge { --line: var(--accent-line); color: var(--accent-line); text-transform: capitalize; }
+.age-badge { --line: var(--line-soft); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.level-badge { --line: var(--hunger-line); color: var(--hunger-line); font-variant-numeric: tabular-nums; }
+
+/* ---------- Sprite life-stage / sleeping / dead (logic unchanged) ---------- */
+@keyframes cat-breathing {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.78; }
+}
+.cat-stage.sleeping .sprite { animation: cat-breathing 2.4s ease-in-out infinite; }
+
+.cat-stage .sprite { transition: transform 600ms ease-out, filter 600ms ease-out; }
+.cat-stage.stage-kitten .sprite { transform: scale(0.7); filter: brightness(1.05) saturate(1.05); }
+.cat-stage.stage-adolescent .sprite { transform: scale(0.85); }
+.cat-stage.stage-adult .sprite { transform: scale(1.0); }
+.cat-stage.stage-mature .sprite { transform: scale(1.0); filter: saturate(0.95); }
+.cat-stage.stage-senior .sprite { transform: scale(0.95); filter: saturate(0.55) brightness(0.95); }
+.cat-stage.dead .sprite { filter: grayscale(1) opacity(0.55); animation: none; transform: scale(0.95); }
+
+/* ---------- Death dialog ---------- */
+.death-overlay {
+  margin-top: 16px;
+  padding: 20px 16px;
+  text-align: center;
+  --line: var(--accent-line);
+}
+.death-overlay h2 { margin: 0 0 8px; font-size: 18px; }
+.death-icon { font-size: 40px; line-height: 1; margin-bottom: 4px; }
+.death-stats { margin: 0 0 16px; color: var(--ink-soft); font-size: 13px; }
+
+/* ---------- Needs ---------- */
+.needs {
+  margin-top: 16px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+}
+.need {
+  display: grid;
+  grid-template-columns: 92px 1fr 48px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+.need-label { font-weight: 700; color: var(--ink); }
+.need-value {
+  text-align: right;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+/* .pixel-bar + .fill come from theme.css; per-need color via --bar-color. */
+
+/* ---------- Details / personality ---------- */
+.details { margin-top: 16px; overflow: hidden; }
+.details-toggle {
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+}
+.details-toggle .details-chevron {
+  color: var(--ink-soft);
+  transition: transform 150ms steps(2);
+  display: inline-block;
+}
+.details-toggle.open .details-chevron { transform: rotate(90deg); }
+.details-body {
+  padding: 6px 16px 16px;
+  display: grid;
+  gap: 12px;
+  box-shadow: inset 0 var(--u) 0 0 var(--line-soft);
+}
+.details-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;          /* clear each fact chip's pixel-border shadow */
+  font-size: 12px;
+  color: var(--ink-soft);
+  padding-top: 12px;
+}
+.details-fact {
+  background: var(--panel-2);
+  --line: var(--line-soft);
+  padding: 4px 9px;
+  box-shadow:
+    0 calc(-1 * var(--u)) 0 0 var(--line),
+    0 var(--u) 0 0 var(--line),
+    calc(-1 * var(--u)) 0 0 0 var(--line),
+    var(--u) 0 0 0 var(--line);
+}
+.personality { display: grid; gap: 10px; }
+
+/* ---------- Actions ---------- */
+.actions {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.actions .btn {
+  font-size: 12px;
+  padding: 12px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.actions .btn .ico { width: 22px; height: 22px; vertical-align: 0; }
+
+/* ---------- Adopt / feed picker ---------- */
+.adopt { margin-top: 16px; padding: 18px 16px; text-align: center; }
+.adopt p { margin: 0 0 14px; }
+
+.feed-picker { margin-top: 16px; padding: 16px; }
+.feed-picker h3 { margin: 0 0 12px; font-size: 16px; }
+.picker-items { display: grid; gap: 8px; margin-bottom: 12px; }
+.picker-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: var(--panel-2);
+  --line: var(--line-soft);
+  cursor: pointer;
+  box-shadow:
+    0 calc(-1 * var(--u)) 0 0 var(--line),
+    0 var(--u) 0 0 var(--line),
+    calc(-1 * var(--u)) 0 0 0 var(--line),
+    var(--u) 0 0 0 var(--line);
+}
+.picker-food { display: flex; align-items: center; gap: 8px; }
+.picker-food .ico { width: 20px; height: 20px; color: var(--ink); }

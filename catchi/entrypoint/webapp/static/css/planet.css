@@ -1,0 +1,69 @@
+/* ---------- Cat planet / memorial list ---------- */
+.planet-intro {
+  margin: 0 2px 16px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+.memorial-list {
+  display: grid;
+  gap: 14px;
+}
+.memorial-card {
+  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+  cursor: pointer;
+}
+.memorial-icon {
+  display: flex;
+  align-items: center;
+}
+.memorial-icon .ico { width: 26px; height: 26px; color: var(--happy-line); }
+.memorial-name {
+  font-weight: 700;
+  font-size: 16px;
+}
+.memorial-sub {
+  color: var(--ink-soft);
+  font-size: 12px;
+  text-transform: capitalize;
+}
+.memorial-lifespan {
+  text-align: right;
+  font-size: 12px;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.memorial-empty {
+  background: var(--panel-2);
+  --line: var(--line-soft);
+  padding: 18px;
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 13px;
+  box-shadow:
+    0 calc(-1 * var(--u)) 0 0 var(--line),
+    0 var(--u) 0 0 var(--line),
+    calc(-1 * var(--u)) 0 0 0 var(--line),
+    var(--u) 0 0 0 var(--line);
+}
+.memorial-detail {
+  margin-top: 8px;
+  padding: 12px 12px 4px;
+  box-shadow: inset 0 var(--u) 0 0 var(--line-soft);
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  grid-column: 1 / -1;
+}
+.memorial-detail .row {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink-soft);
+}
+.memorial-detail .row strong {
+  color: var(--ink);
+  font-weight: 700;
+}

@@ -1,0 +1,75 @@
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 3s
+
+  bot:
+    build:
+      context: .
+    image: catchi:latest
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      DATA_DIR: /data
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - app_data:/data
+    command: ["python", "-m", "catchi.entrypoint.tgbot.main"]
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  webapp:
+    build:
+      context: .
+    image: catchi:latest
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      DATA_DIR: /data
+      WEBAPP_HOST: 0.0.0.0
+      WEBAPP_PORT: "8080"
+      REDIS_URL: redis://redis:6379/0
+    ports:
+      - "${WEBAPP_PORT:-8080}:8080"
+    volumes:
+      - app_data:/data
+    command: ["python", "-m", "catchi.entrypoint.webapp.main"]
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/api/health', timeout=3).status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  engine:
+    build:
+      context: .
+    image: catchi:latest
+    env_file: .env
+    restart: unless-stopped
+    environment:
+      DATA_DIR: /data
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - app_data:/data
+    command: ["python", "-m", "catchi.entrypoint.engine.main"]
+    depends_on:
+      redis:
+        condition: service_healthy
+
+volumes:
+  redis_data:
+  app_data:

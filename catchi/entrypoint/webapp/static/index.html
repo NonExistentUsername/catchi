@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Catchi</title>
+<link rel="stylesheet" href="/static/css/theme.css" />
+<link rel="stylesheet" href="/static/css/base.css" />
+<link rel="stylesheet" href="/static/css/cat.css" />
+<link rel="stylesheet" href="/static/css/shop.css" />
+<link rel="stylesheet" href="/static/css/me.css" />
+<link rel="stylesheet" href="/static/css/planet.css" />
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+<main id="app">
+  <section class="view" id="view-cat" data-view="cat">
+    <div class="cat-stage">
+      <div class="cat-room">
+        <div class="sprite" id="cat-sprite" role="img" aria-label="Cat sprite"></div>
+      </div>
+      <div class="cat-header">
+        <h1 id="cat-name" class="cat-name" role="button" tabindex="0" title="Tap to rename">—</h1>
+        <form id="rename-form" class="rename-form hidden" autocomplete="off">
+          <input id="rename-input" class="rename-input" type="text" maxlength="32" aria-label="New cat name" />
+          <button class="btn primary" type="submit">Save</button>
+          <button class="btn ghost" type="button" id="rename-cancel">Cancel</button>
+        </form>
+        <div class="cat-meta">
+          <span id="cat-breed" class="breed">—</span>
+          <span id="cat-mood" class="mood">—</span>
+          <span id="cat-life-stage" class="life-stage-badge">—</span>
+          <span id="cat-age" class="age-badge">—</span>
+          <span id="cat-level" class="level-badge" title="Your account level">Lv 1</span>
+          <span id="cat-sleeping" class="sleeping-badge hidden" aria-live="polite">Sleeping</span>
+        </div>
+      </div>
+    </div>
+    <div class="death-overlay hidden" id="death-overlay" role="alert" aria-live="assertive">
+      <div class="death-icon" aria-hidden="true"><span class="ico" style="--icon:url(/static/ui/icons/heart.png)"></span></div>
+      <h2 id="death-title">Your cat has gone to the Cat Planet</h2>
+      <p id="death-stats" class="death-stats">—</p>
+      <button class="btn primary" id="death-adopt-btn">Adopt a new cat</button>
+    </div>
+    <div class="needs" id="needs"></div>
+    <div class="details" id="details">
+      <button class="details-toggle" id="details-toggle" type="button" aria-expanded="false" aria-controls="details-body">
+        <span><span class="ico" style="--icon:url(/static/ui/icons/star.png)"></span> Personality</span>
+        <span class="details-chevron" aria-hidden="true">▸</span>
+      </button>
+      <div class="details-body hidden" id="details-body">
+        <div class="details-facts" id="details-facts"></div>
+        <div class="personality" id="personality"></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" data-act="pet" aria-label="Pet your cat"><span class="ico" style="--icon:url(/static/ui/icons/paw.png)"></span>Pet</button>
+      <button class="btn" data-act="feed" aria-label="Feed your cat"><span class="ico" style="--icon:url(/static/ui/icons/bowl.png)"></span>Feed</button>
+      <button class="btn" data-act="water" aria-label="Give water to your cat"><span class="ico" style="--icon:url(/static/ui/icons/drop.png)"></span>Water</button>
+      <button class="btn" data-act="play" aria-label="Play with your cat"><span class="ico" style="--icon:url(/static/ui/icons/ball.png)"></span>Play</button>
+      <button class="btn" data-act="brush" aria-label="Brush your cat"><span class="ico" style="--icon:url(/static/ui/icons/brush.png)"></span>Brush</button>
+    </div>
+    <div class="adopt hidden" id="adopt">
+      <p>You don't have a cat yet.</p>
+      <button class="btn primary" id="adopt-btn">Adopt a cat</button>
+    </div>
+    <div class="feed-picker hidden" id="feed-picker">
+      <h3>Pick food</h3>
+      <div class="picker-items" id="feed-items"></div>
+      <button class="btn ghost" id="feed-cancel">Cancel</button>
+    </div>
+  </section>
+
+  <section class="view hidden" id="view-cats" data-view="cats">
+    <div class="me-header">
+      <h2><span class="ico" style="--icon:url(/static/ui/icons/house.png)"></span> Cats</h2>
+    </div>
+    <div class="cats-capacity-card">
+      <div class="cats-capacity-row">
+        <span class="cats-capacity-label">House</span>
+        <span class="cats-capacity-value"><span id="cats-capacity">0/1</span> cats</span>
+      </div>
+      <div class="cats-unlock" id="cats-unlock"></div>
+    </div>
+    <div class="cats-list" id="cats-list"></div>
+  </section>
+
+  <section class="view hidden" id="view-shop" data-view="shop">
+    <div class="shop-header">
+      <h2><span class="ico" style="--icon:url(/static/ui/icons/coin.png)"></span> Shop</h2>
+      <div class="wallet-pill" aria-label="Wallet balance"><span id="shop-balance">0</span> <span class="ico" style="--icon:url(/static/ui/icons/coin.png)"></span></div>
+    </div>
+    <div class="shop-items" id="shop-items"></div>
+  </section>
+
+  <section class="view hidden" id="view-planet" data-view="planet">
+    <div class="me-header">
+      <h2><span class="ico" style="--icon:url(/static/ui/icons/planet.png)"></span> Cat Planet</h2>
+    </div>
+    <p class="planet-intro" id="planet-intro">A memorial of every cat who has lived with you.</p>
+    <div class="memorial-list" id="memorial-list"></div>
+  </section>
+
+  <section class="view hidden" id="view-me" data-view="me">
+    <div class="me-header">
+      <h2 id="me-name">Profile</h2>
+    </div>
+    <div class="level-card">
+      <div class="level-head">
+        <span class="level-title"><span class="ico" style="--icon:url(/static/ui/icons/star.png)"></span> Level <span id="me-level">1</span></span>
+        <span class="level-xp"><span id="me-level-xp">0/20</span> XP</span>
+      </div>
+      <div class="pixel-bar"><div class="fill" id="me-level-fill" style="width:0%"></div></div>
+    </div>
+    <div class="wallet-card">
+      <div class="wallet-label">Balance</div>
+      <div class="wallet-value"><span id="me-balance">0</span> <span class="ico" style="--icon:url(/static/ui/icons/coin.png)"></span></div>
+    </div>
+    <div class="inventory-card">
+      <div class="inv-header">
+        <h3>Inventory</h3>
+        <span id="inv-count">0/0</span>
+      </div>
+      <div class="inv-grid" id="inv-grid"></div>
+    </div>
+  </section>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+</main>
+
+<nav class="tabbar" aria-label="Sections">
+  <button class="tab active" data-tab="cat" aria-pressed="true" aria-label="Cat view"><span class="ico" style="--icon:url(/static/ui/icons/cat.png)"></span><span>Cat</span></button>
+  <button class="tab" data-tab="cats" aria-pressed="false" aria-label="Cats roster"><span class="ico" style="--icon:url(/static/ui/icons/house.png)"></span><span>Cats</span></button>
+  <button class="tab" data-tab="shop" aria-pressed="false" aria-label="Shop view"><span class="ico" style="--icon:url(/static/ui/icons/coin.png)"></span><span>Shop</span></button>
+  <button class="tab" data-tab="planet" aria-pressed="false" aria-label="Cat planet"><span class="ico" style="--icon:url(/static/ui/icons/planet.png)"></span><span>Planet</span></button>
+  <button class="tab" data-tab="me" aria-pressed="false" aria-label="Profile view"><span class="ico" style="--icon:url(/static/ui/icons/bag.png)"></span><span>Me</span></button>
+</nav>
+
+<script type="module" src="/static/js/main.js"></script>
+</body>
+</html>
