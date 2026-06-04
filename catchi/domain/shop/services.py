@@ -1,7 +1,7 @@
-from catchi.domain.shop.shop import Shop, ItemForSale
-from catchi.domain.wallet import Wallet
-from catchi.domain.inventory import Inventory
 from catchi.domain.food import Food, FoodFactory
+from catchi.domain.inventory import Inventory
+from catchi.domain.shop.shop import ItemForSale, Shop
+from catchi.domain.wallet import Wallet
 
 
 class ShopTransactionService:

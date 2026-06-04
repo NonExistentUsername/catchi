@@ -1,0 +1,74 @@
+/* ---------- Leaderboard view ---------- */
+.lb-count {
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lb-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+}
+.lb-row.me { --line: var(--accent-line); }
+
+.lb-rank {
+  flex: 0 0 auto;
+  min-width: 44px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.lb-row.me .lb-rank { color: var(--accent-line); }
+
+.lb-name {
+  flex: 1 1 auto;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lb-level {
+  flex: 0 0 auto;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-empty {
+  color: var(--ink-soft);
+  text-align: center;
+  padding: 24px 12px;
+}
+
+.lb-more {
+  width: 100%;
+  margin-top: 14px;
+}
+
+/* The caller's own row, pinned below the list when they're off the page. */
+.lb-me {
+  margin-top: 16px;
+}
+.lb-me::before {
+  content: "Your rank";
+  display: block;
+  color: var(--ink-soft);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  margin: 0 2px 8px;
+}
+
+/* Username heading on the Me view doubles as a rename trigger. */
+.me-username {
+  cursor: pointer;
+}

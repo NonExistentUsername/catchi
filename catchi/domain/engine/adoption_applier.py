@@ -54,9 +54,7 @@ class CatAdoptionApplier(BaseApplier):
         return await self._handle_without_house(event)
 
     async def _handle_without_house(self, event: AdoptCatRequested) -> Cat:
-        cat = self._cat_factory.create_cat(
-            name=event.name, new_cat_id=event.cat_id
-        )
+        cat = self._cat_factory.create_cat(name=event.name, new_cat_id=event.cat_id)
         await self._hot_state.set(cat.cat_id, cat)
         shard = compute_shard(cat.cat_id, self._num_shards)
         await self._event_log.append(

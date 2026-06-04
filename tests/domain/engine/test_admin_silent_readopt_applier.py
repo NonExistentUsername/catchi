@@ -10,8 +10,8 @@ from catchi.adapters.snapshot_store import LocalFileSnapshotStore
 from catchi.domain.cat import Cat, CatFactory
 from catchi.domain.engine import AdminSilentReadoptApplier
 from catchi.domain.events import (
-    AdminSilentReadoptRequested,
     AdminSilentReadopted,
+    AdminSilentReadoptRequested,
     AdoptedCat,
     CatAddedToHouse,
     CatDied,
@@ -19,7 +19,6 @@ from catchi.domain.events import (
 )
 from catchi.domain.house import House
 from catchi.domain.profile import Profile, ProfileIdentity
-
 
 _NUM_SHARDS = 1
 _ACTOR = 7777
@@ -287,9 +286,9 @@ async def test_old_cat_purged_before_new_house_written(redis, tmp_path) -> None:
     # The old cat's hot-state delete must precede the new house publish.
     cat_delete_idx = order.index("cat_delete")
     house_set_idx = order.index("house_set")
-    assert cat_delete_idx < house_set_idx, (
-        f"old cat must be purged before new house is published, but order was {order}"
-    )
+    assert (
+        cat_delete_idx < house_set_idx
+    ), f"old cat must be purged before new house is published, but order was {order}"
 
 
 async def test_returns_profile_missing_when_lookup_fails(redis, tmp_path) -> None:

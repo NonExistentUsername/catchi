@@ -43,14 +43,10 @@ class AdminKillCatApplier(BaseApplier):
     async def _handle(self, event: AdminKillCatRequested) -> Cat | None:
         cat = await self._hot_state.get(event.cat_id)
         if cat is None:
-            await self._result_bus.publish(
-                event.request_id, {"error": "cat_missing"}
-            )
+            await self._result_bus.publish(event.request_id, {"error": "cat_missing"})
             return None
         if cat.is_dead:
-            await self._result_bus.publish(
-                event.request_id, {"error": "already_dead"}
-            )
+            await self._result_bus.publish(event.request_id, {"error": "already_dead"})
             return cat
 
         dead = cat.die()

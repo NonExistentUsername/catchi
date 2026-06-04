@@ -75,9 +75,7 @@ class _Notes:
 
 def _build(*, start_xp: int, capacity: int = 1):
     house = House(profile_id=uuid.uuid4(), max_cat_capacity=capacity)
-    profile = Profile(
-        house_id=house.house_id, level=ProfileLevel(total_xp=start_xp)
-    )
+    profile = Profile(house_id=house.house_id, level=ProfileLevel(total_xp=start_xp))
     houses = _Houses(house)
     hot = _HouseHot()
     hot.store[house.house_id] = house

@@ -6,7 +6,9 @@ icon, any tint. Run once; outputs committed to static/ui/icons/.
 
     python tools/make_icons.py
 """
+
 from pathlib import Path
+
 from PIL import Image
 
 OUT = Path(__file__).parent.parent / "static" / "ui" / "icons"
@@ -385,7 +387,9 @@ def main():
     sheet = Image.new("RGBA", (s * len(ICONS), s), (240, 235, 220, 255))
     for i, name in enumerate(ICONS):
         sheet.paste(render(ICONS[name]), (i * s, 0))
-    sheet.resize((s * len(ICONS) * 4, s * 4), Image.NEAREST).save("/tmp/uiscan/icons_sheet.png")
+    sheet.resize((s * len(ICONS) * 4, s * 4), Image.NEAREST).save(
+        "/tmp/uiscan/icons_sheet.png"
+    )
     print("wrote", len(ICONS), "icons to", OUT)
 
 

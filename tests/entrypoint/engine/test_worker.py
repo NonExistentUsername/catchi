@@ -30,14 +30,13 @@ from catchi.domain.events import (
     PurchasedItem,
     WentToSleep,
 )
-from catchi.domain.shop import ShopFactory, ShopTransactionService
 from catchi.domain.interactions import Pet
 from catchi.domain.inventory import Inventory
 from catchi.domain.needs import Needs, PassiveNeedsUpdater
 from catchi.domain.services.interaction_service import InteractionService
+from catchi.domain.shop import ShopFactory, ShopTransactionService
 from catchi.domain.wallet import Wallet
 from catchi.entrypoint.engine.worker import ShardWorker
-
 
 _NUM_SHARDS = 1
 
@@ -111,9 +110,7 @@ def worker_factory(redis, tmp_path):
     return _build
 
 
-async def test_adopt_cat_requested_routes_through_engine(
-    worker_factory, redis
-) -> None:
+async def test_adopt_cat_requested_routes_through_engine(worker_factory, redis) -> None:
     worker = worker_factory()
     cat_id = uuid.uuid4()
     request_id = uuid.uuid4()
@@ -302,7 +299,8 @@ async def test_buy_item_queued_routes_through_engine(
     assert saved_wallet.balance < 100
 
     facts = [
-        e for _sid, e in await event_log.read_after(shard, "0", count=20)
+        e
+        for _sid, e in await event_log.read_after(shard, "0", count=20)
         if isinstance(e, PurchasedItem)
     ]
     assert len(facts) == 1

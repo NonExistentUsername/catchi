@@ -3,13 +3,13 @@ import contextlib
 import logging
 import sys
 import uuid
-
 from datetime import datetime, timezone
+
 from aiogram import Bot, Dispatcher, F, html
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 from aiogram.exceptions import TelegramBadRequest
-from aiogram.filters import CommandStart, Command
+from aiogram.filters import Command, CommandStart
 from aiogram.types import (
     BotCommand,
     BotCommandScopeChat,
@@ -26,26 +26,27 @@ from catchi.adapters.notification_bus import (
     RedisPubSubNotificationBus,
 )
 from catchi.config import settings
+from catchi.domain.admin import AdminCatPatch, NeedsPatch
 from catchi.domain.behavior import EffectiveState, Mood
 from catchi.domain.behavior.memory import MemoryTrace
+from catchi.domain.breed import BreedType
 from catchi.domain.cat import Cat
 from catchi.domain.food import FoodType
+from catchi.domain.house import House, HouseFullError
 from catchi.domain.interactions import Feed
 from catchi.domain.inventory import Inventory
 from catchi.domain.leveling import ProfileLevel, next_capacity_unlock
+from catchi.domain.lifecycle import LifeStage
 from catchi.domain.needs import Needs
 from catchi.domain.personality import Personality
 from catchi.domain.profile import (
+    get_inventory,
     get_profile_for_telegram,
     get_wallet,
-    get_inventory,
 )
 from catchi.domain.reactions import Reaction
 from catchi.domain.shop import Shop, ShopFactory
 from catchi.domain.wallet import Wallet
-from catchi.domain.admin import AdminCatPatch, NeedsPatch
-from catchi.domain.breed import BreedType
-from catchi.domain.lifecycle import LifeStage
 from catchi.entrypoint.common.admin import (
     admin_kill_cat,
     admin_patch_cat,
@@ -55,7 +56,6 @@ from catchi.entrypoint.common.adoption import register_cat
 from catchi.entrypoint.common.cat_resolver import resolve_cat as _shared_resolve_cat
 from catchi.entrypoint.common.deps import build_entrypoint_deps
 from catchi.entrypoint.common.house import get_or_create_house, read_user_house
-from catchi.domain.house import House, HouseFullError
 from catchi.entrypoint.common.interactions import (
     INTERACTION_DEFAULTS,
     send_interaction,

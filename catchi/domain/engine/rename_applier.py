@@ -42,14 +42,10 @@ class CatRenameApplier(BaseApplier):
                 short_cat_id(event.cat_id),
                 event.request_id,
             )
-            await self._result_bus.publish(
-                event.request_id, {"error": "cat_missing"}
-            )
+            await self._result_bus.publish(event.request_id, {"error": "cat_missing"})
             return None
         if cat.is_dead:
-            await self._result_bus.publish(
-                event.request_id, {"error": "cat_dead"}
-            )
+            await self._result_bus.publish(event.request_id, {"error": "cat_dead"})
             return None
 
         renamed = cat.with_new_name(event.new_name)
@@ -57,9 +53,7 @@ class CatRenameApplier(BaseApplier):
         shard = compute_shard(renamed.cat_id, self._num_shards)
         await self._event_log.append(
             shard,
-            CatRenamed(
-                cat_id=renamed.cat_id, at=event.at, new_name=event.new_name
-            ),
+            CatRenamed(cat_id=renamed.cat_id, at=event.at, new_name=event.new_name),
         )
         await self._result_bus.publish(
             event.request_id, {"cat": renamed.model_dump(mode="json")}

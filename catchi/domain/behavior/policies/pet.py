@@ -61,7 +61,11 @@ class PetPolicy:
                 ("tolerance", state.tolerance, "+accept"),
                 ("fatigue", fatigue_term * tuning.PET_FATIGUE_PENALTY, "+refuse"),
                 ("duration_drag", duration_bonus * tuning.PET_DURATION_DRAG, "+refuse"),
-                ("channel_valence", channel_val * tuning.PET_CHANNEL_VAL_WEIGHT, "+accept"),
+                (
+                    "channel_valence",
+                    channel_val * tuning.PET_CHANNEL_VAL_WEIGHT,
+                    "+accept",
+                ),
             ]
         )
 

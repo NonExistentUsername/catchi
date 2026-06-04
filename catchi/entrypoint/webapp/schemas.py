@@ -6,6 +6,12 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator
 
+from catchi.domain.profile import (
+    MAX_USERNAME_LENGTH,
+    MIN_USERNAME_LENGTH,
+    normalize_username,
+)
+
 
 class NeedsView(BaseModel):
     hunger: float
@@ -87,12 +93,43 @@ class MeResponse(BaseModel):
     profile_id: uuid.UUID
     # Telegram-specific id kept for the current frontend; prefer `profile_id`.
     telegram_id: int
+    username: str
     cats: list[CatView]
     max_cat_capacity: int
     next_unlock: CapacityUnlockView | None
     wallet: WalletView
     inventory: InventoryView
     level: LevelView
+
+
+class LeaderboardEntryView(BaseModel):
+    rank: int
+    profile_id: uuid.UUID
+    username: str
+    level: int
+    total_xp: int
+    is_me: bool = False
+
+
+class LeaderboardResponse(BaseModel):
+    entries: list[LeaderboardEntryView]
+    total: int
+    # The caller's own row, included even when they fall outside the page so the
+    # UI can always show "You are #N".
+    me: LeaderboardEntryView | None = None
+
+
+class UsernameRenameRequest(BaseModel):
+    # Bounds mirror the domain rule (and the HTML input) so the three layers agree;
+    # the validator applies the canonical trim/charset rule from `normalize_username`.
+    username: str = Field(
+        min_length=MIN_USERNAME_LENGTH, max_length=MAX_USERNAME_LENGTH
+    )
+
+    @field_validator("username")
+    @classmethod
+    def _validate(cls, value: str) -> str:
+        return normalize_username(value)
 
 
 class InteractRequest(BaseModel):

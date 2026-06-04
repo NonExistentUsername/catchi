@@ -1,15 +1,14 @@
 import uuid
 
 from catchi.adapters.notification_bus import LifecycleNotification
+from catchi.domain.cat import CatFactory
 from catchi.domain.food import FoodType
 from catchi.domain.house import House
 from catchi.domain.inventory import Inventory
-from catchi.domain.leveling import ProfileLevel
+from catchi.domain.leveling import ProfileLevel, total_xp_for_level
 from catchi.domain.leveling.curve import BASE_XP_PER_LEVEL
-from catchi.domain.leveling import total_xp_for_level
 from catchi.domain.shop.shop import ItemForSale, Shop
 from catchi.domain.wallet import Wallet
-from catchi.domain.cat import CatFactory
 from catchi.entrypoint.tgbot.main import (
     _capacity_line,
     _cat_id_from_parts,

@@ -4,7 +4,6 @@ from pathlib import Path
 
 from catchi.domain.breed import BreedType
 
-
 TEXTURES_ROOT = Path(__file__).parent / "textures"
 LITTLE_KITTIES = TEXTURES_ROOT / "LittleKitties"
 
@@ -70,9 +69,7 @@ def idle_sprite_url(breed: BreedType) -> str:
     directory = _pack_dir(pack)
     if not directory.is_dir():
         directory = _pack_dir(DEFAULT_PACK)
-    pngs = sorted(
-        f.name for f in directory.iterdir() if f.suffix.lower() == ".png"
-    )
+    pngs = sorted(f.name for f in directory.iterdir() if f.suffix.lower() == ".png")
     frame_file = pngs[0] if pngs else "IdleCatt.png"
     rel = directory.relative_to(TEXTURES_ROOT)
     return f"/textures/{rel.as_posix()}/{frame_file}"

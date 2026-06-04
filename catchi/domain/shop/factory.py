@@ -1,8 +1,9 @@
-from datetime import datetime
 import random
-from catchi.domain.shop.shop import Shop, ItemForSale
+from datetime import datetime
+
 from catchi.domain.food import Food, FoodType
 from catchi.domain.needs import food_type_to_hunger_increase
+from catchi.domain.shop.shop import ItemForSale, Shop
 
 
 class ShopFactory:

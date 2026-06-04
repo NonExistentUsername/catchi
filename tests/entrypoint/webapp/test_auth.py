@@ -9,7 +9,6 @@ from catchi.entrypoint.webapp.auth import (
     validate_init_data,
 )
 
-
 BOT_TOKEN = "123456:TEST_TOKEN_abcDEF"
 
 

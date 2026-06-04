@@ -15,7 +15,6 @@ from catchi.domain.events import (
 )
 from catchi.domain.house import House
 
-
 _NUM_SHARDS = 1
 
 
@@ -104,7 +103,9 @@ async def test_handle_publishes_result_to_bus(applier, redis) -> None:
 # House-aware path tests
 
 
-async def _seed_house(redis, *, capacity: int = 1, cats: list[uuid.UUID] | None = None) -> House:
+async def _seed_house(
+    redis, *, capacity: int = 1, cats: list[uuid.UUID] | None = None
+) -> House:
     house = House(profile_id=uuid.uuid4(), max_cat_capacity=capacity)
     for cat_id in cats or []:
         house = house.add_cat(cat_id)

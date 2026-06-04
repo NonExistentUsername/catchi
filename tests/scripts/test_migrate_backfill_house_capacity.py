@@ -15,7 +15,13 @@ def _seed(tmp_path: Path, *, total_xp: int, capacity: int) -> str:
     pid = str(uuid.uuid4())
     _write(
         tmp_path / "profiles.json",
-        {pid: {"profile_id": pid, "house_id": house_id, "level": {"total_xp": total_xp}}},
+        {
+            pid: {
+                "profile_id": pid,
+                "house_id": house_id,
+                "level": {"total_xp": total_xp},
+            }
+        },
     )
     _write(
         tmp_path / "houses.json",

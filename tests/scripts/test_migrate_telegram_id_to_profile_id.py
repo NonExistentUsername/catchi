@@ -2,6 +2,7 @@ import json
 import uuid
 from pathlib import Path
 
+from catchi.domain.profile import default_username_for
 from scripts.migrate_telegram_id_to_profile_id import migrate_dir
 
 
@@ -49,6 +50,9 @@ def test_rekeys_profiles_and_backfills_identity(tmp_path: Path) -> None:
     assert _telegram_external_ids(entry) == ["100"]
     # Unrelated fields are preserved.
     assert entry["level"] == {"level": 2, "total_xp": 25}
+    # A stable username is persisted (derived from the new profile_id).
+    assert report.usernames_backfilled == 1
+    assert entry["username"] == default_username_for(uuid.UUID(pid))
 
 
 def test_repoints_houses_and_memorials_to_profile_id(tmp_path: Path) -> None:
@@ -94,6 +98,7 @@ def test_synthesizes_profile_for_orphan_house_owner(tmp_path: Path) -> None:
     profiles = _read(tmp_path / "profiles.json")
     (pid,) = list(profiles.keys())
     assert _telegram_external_ids(profiles[pid]) == ["555"]
+    assert profiles[pid]["username"] == default_username_for(uuid.UUID(pid))
     assert _read(tmp_path / "houses.json")[house_id]["profile_id"] == pid
 
 

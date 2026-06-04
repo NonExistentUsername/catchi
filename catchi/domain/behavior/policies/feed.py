@@ -49,7 +49,11 @@ class FeedPolicy:
         trace.stage1_probabilities = {"accept": p_accept, "refuse": 1.0 - p_accept}
         trace.factors.extend(
             [
-                ("tolerance", state.tolerance * tuning.FEED_TOLERANCE_WEIGHT, "+accept"),
+                (
+                    "tolerance",
+                    state.tolerance * tuning.FEED_TOLERANCE_WEIGHT,
+                    "+accept",
+                ),
                 ("hunger_urgency", urgency * tuning.FEED_HUNGER_WEIGHT, "+accept"),
             ]
         )

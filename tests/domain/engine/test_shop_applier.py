@@ -16,7 +16,6 @@ from catchi.domain.inventory import Inventory
 from catchi.domain.shop import ShopFactory, ShopTransactionService
 from catchi.domain.wallet import Wallet
 
-
 _NUM_SHARDS = 1
 
 

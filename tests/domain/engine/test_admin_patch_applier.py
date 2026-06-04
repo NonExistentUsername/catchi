@@ -12,7 +12,6 @@ from catchi.domain.engine import AdminCatPatchApplier
 from catchi.domain.events import AdminCatPatched, AdminCatPatchRequested
 from catchi.domain.lifecycle import LifeStage
 
-
 _NUM_SHARDS = 1
 _ACTOR = 7777
 

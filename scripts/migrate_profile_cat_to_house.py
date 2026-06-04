@@ -66,9 +66,13 @@ async def migrate(
     houses_repository: LocalFileHouseRepository,
     cats_repository: LocalFileCatRepository | None = None,
 ) -> MigrationReport:
-    profiles_data = profiles_repository._read_json_file()  # noqa: SLF001 — script-level direct access
+    profiles_data = (
+        profiles_repository._read_json_file()
+    )  # noqa: SLF001 — script-level direct access
     houses_data = houses_repository._read_json_file()  # noqa: SLF001
-    cats_data = cats_repository._read_json_file() if cats_repository else None  # noqa: SLF001
+    cats_data = (
+        cats_repository._read_json_file() if cats_repository else None
+    )  # noqa: SLF001
     migrated = 0
     already_migrated = 0
     no_cat_id = 0
@@ -130,7 +134,9 @@ async def migrate(
 
 
 async def main() -> None:
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    logging.basicConfig(
+        level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s"
+    )
     data_dir = Path(settings.data_dir)
     profiles_repository = LocalFileProfileRepository(str(data_dir / "profiles.json"))
     houses_repository = LocalFileHouseRepository(str(data_dir / "houses.json"))

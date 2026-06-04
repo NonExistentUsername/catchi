@@ -23,7 +23,6 @@ from catchi.domain.reactions import (
     Reaction,
 )
 
-
 REACTION_VALENCE: dict[type[Reaction], float] = {
     Petted: +1.0,
     Played: +1.0,

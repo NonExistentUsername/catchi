@@ -48,6 +48,7 @@ h1, h2, h3 { font-weight: 700; letter-spacing: 0.02em; margin: 0; }
 .cat-card,
 .level-card,
 .inventory-card,
+.lb-row,
 .shop-item {
   position: relative;
   background: var(--panel);

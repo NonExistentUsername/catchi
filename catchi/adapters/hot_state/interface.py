@@ -11,9 +11,7 @@ class IHotStateCache(abc.ABC):
         """Return the current hot state for cat_id, or None if not cached."""
 
     @abc.abstractmethod
-    async def get_many(
-        self, cat_ids: list[uuid.UUID]
-    ) -> dict[uuid.UUID, Cat]:
+    async def get_many(self, cat_ids: list[uuid.UUID]) -> dict[uuid.UUID, Cat]:
         """Batch fetch hot state. Missing entries are omitted."""
 
     @abc.abstractmethod

@@ -34,6 +34,7 @@ house_hot_state_cache = _deps.house_hot_state_cache
 snapshot_store = _deps.snapshot_store
 interaction_result_bus = _deps.interaction_result_bus
 cat_read_adapter = _deps.cat_read_adapter
+leaderboard = _deps.leaderboard
 
 
 def get_current_telegram_id(

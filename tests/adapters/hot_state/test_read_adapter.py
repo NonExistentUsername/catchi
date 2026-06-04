@@ -20,7 +20,6 @@ from catchi.domain.interactions import Pet
 from catchi.domain.needs import PassiveNeedsUpdater
 from catchi.domain.reactions import Petted
 
-
 _NUM_SHARDS = 4
 
 

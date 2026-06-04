@@ -8,9 +8,9 @@ from catchi.domain.cat import CatFactory
 from catchi.domain.events import (
     AdoptedCat,
     CatDied,
-    DomainEvent,
     CatRenamed,
     CatRenameRequested,
+    DomainEvent,
     InteractionOccurred,
     InteractionQueued,
     LifeStageAdvanced,
@@ -19,11 +19,10 @@ from catchi.domain.events import (
     WentToSleep,
     WokeUp,
 )
-from catchi.domain.lifecycle import LifeStage
 from catchi.domain.food.types import FoodType
 from catchi.domain.interactions import Feed, Pet
+from catchi.domain.lifecycle import LifeStage
 from catchi.domain.reactions import Fed, Petted
-
 
 _CAT_ID = uuid.uuid4()
 _NOW = datetime(2026, 1, 1, 12, 0, 0, tzinfo=timezone.utc)

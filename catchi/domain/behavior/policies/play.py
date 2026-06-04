@@ -49,10 +49,18 @@ class PlayPolicy:
         trace.stage1_probabilities = {"accept": p_accept, "refuse": 1.0 - p_accept}
         trace.factors.extend(
             [
-                ("tolerance", state.tolerance * tuning.PLAY_TOLERANCE_WEIGHT, "+accept"),
+                (
+                    "tolerance",
+                    state.tolerance * tuning.PLAY_TOLERANCE_WEIGHT,
+                    "+accept",
+                ),
                 ("arousal", state.arousal * tuning.PLAY_AROUSAL_WEIGHT, "+accept"),
                 ("fatigue", fatigue_term * tuning.PLAY_FATIGUE_PENALTY, "+refuse"),
-                ("channel_valence", channel_val * tuning.PLAY_CHANNEL_VAL_WEIGHT, "+accept"),
+                (
+                    "channel_valence",
+                    channel_val * tuning.PLAY_CHANNEL_VAL_WEIGHT,
+                    "+accept",
+                ),
             ]
         )
 

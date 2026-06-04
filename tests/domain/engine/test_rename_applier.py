@@ -10,7 +10,6 @@ from catchi.domain.cat import Cat, CatFactory
 from catchi.domain.engine import CatRenameApplier
 from catchi.domain.events import CatRenamed, CatRenameRequested
 
-
 _NUM_SHARDS = 1
 
 

@@ -7,6 +7,7 @@ from redis.asyncio import Redis
 from catchi.adapters.event_log import RedisStreamEventLog
 from catchi.adapters.hot_state import RedisHotStateCache, RedisHouseHotStateCache
 from catchi.adapters.interaction_bus import RedisInteractionResultBus
+from catchi.adapters.leaderboard import RedisLeaderboard
 from catchi.adapters.notification_bus import RedisPubSubNotificationBus
 from catchi.adapters.repositories import (
     LocalFileHouseRepository,
@@ -59,11 +60,10 @@ def build_worker() -> ShardWorker:
         str(data_dir / "inventories.json")
     )
     profiles_repository = LocalFileProfileRepository(str(data_dir / "profiles.json"))
-    memorials_repository = LocalFileMemorialRepository(
-        str(data_dir / "memorials.json")
-    )
+    memorials_repository = LocalFileMemorialRepository(str(data_dir / "memorials.json"))
     houses_repository = LocalFileHouseRepository(str(data_dir / "houses.json"))
     notification_bus = RedisPubSubNotificationBus(redis_client)
+    leaderboard = RedisLeaderboard(redis_client)
 
     leveling_service = ProfileLevelingService(
         num_shards=settings.engine_num_shards,
@@ -72,6 +72,7 @@ def build_worker() -> ShardWorker:
         notification_bus=notification_bus,
         houses_repository=houses_repository,
         house_hot_state=house_hot_state,
+        leaderboard=leaderboard,
     )
 
     passive = PassiveCatUpdater(PassiveNeedsUpdater())

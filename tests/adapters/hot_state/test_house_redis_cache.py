@@ -32,8 +32,7 @@ async def test_get_treats_legacy_house_as_miss(cache, redis) -> None:
     house_id = uuid.uuid4()
     legacy = (
         '{"house_id": "%s", "telegram_id": 472519122, "cats": [], '
-        '"max_cat_capacity": 1, "created_at": "2026-05-06T17:58:57.554553Z"}'
-        % house_id
+        '"max_cat_capacity": 1, "created_at": "2026-05-06T17:58:57.554553Z"}' % house_id
     )
     await redis.set(f"house:{house_id}", legacy)
 

@@ -2,24 +2,26 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
+from catchi.adapters.leaderboard import LeaderboardEntry
 from catchi.config import settings
 from catchi.domain.cat import Cat
 from catchi.domain.inventory import Inventory
+from catchi.domain.leveling import ProfileLevel, next_capacity_unlock
 from catchi.domain.lifecycle import (
     LifecycleConfig,
     compute_age_seconds,
     compute_lifespan_seconds,
 )
-from catchi.domain.leveling import ProfileLevel, next_capacity_unlock
 from catchi.domain.memorial import CatMemorial
 from catchi.domain.shop import Shop
 from catchi.domain.wallet import Wallet
 from catchi.entrypoint.webapp.deps import compute_mood
 from catchi.entrypoint.webapp.schemas import (
+    CapacityUnlockView,
     CatView,
     FoodItemView,
-    CapacityUnlockView,
     InventoryView,
+    LeaderboardEntryView,
     LevelView,
     MemorialView,
     NeedsView,
@@ -80,6 +82,19 @@ def wallet_to_view(wallet: Wallet) -> WalletView:
 
 def level_to_view(level: ProfileLevel) -> LevelView:
     return LevelView.model_validate(level, from_attributes=True)
+
+
+def leaderboard_entry_to_view(
+    entry: LeaderboardEntry, *, is_me: bool = False
+) -> LeaderboardEntryView:
+    return LeaderboardEntryView(
+        rank=entry.rank,
+        profile_id=entry.profile_id,
+        username=entry.username,
+        level=entry.level,
+        total_xp=entry.total_xp,
+        is_me=is_me,
+    )
 
 
 def next_unlock_to_view(level: ProfileLevel) -> CapacityUnlockView | None:

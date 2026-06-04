@@ -59,7 +59,9 @@ async def test_get_treats_incompatible_entry_as_miss(cache, redis) -> None:
 async def test_get_many_skips_incompatible_entries(cache, redis) -> None:
     good_id = uuid.uuid4()
     bad_id = uuid.uuid4()
-    await cache.set(good_id, CatFactory().create_cat(name="ok", new_cat_id=good_id, seed=1))
+    await cache.set(
+        good_id, CatFactory().create_cat(name="ok", new_cat_id=good_id, seed=1)
+    )
     await redis.set(f"cat:{bad_id}", "{}")
 
     out = await cache.get_many([good_id, bad_id])

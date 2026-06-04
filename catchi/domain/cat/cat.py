@@ -1,14 +1,15 @@
 from __future__ import annotations
+
 import uuid
+from datetime import datetime, timezone
 
 from pydantic import BaseModel, ConfigDict, Field
+
 from catchi.domain.breed import BreedType
-from catchi.domain.personality import Personality
-from catchi.domain.needs import Needs
 from catchi.domain.interactions import InteractionRecord
 from catchi.domain.lifecycle import LifeStage
-
-from datetime import datetime, timezone
+from catchi.domain.needs import Needs
+from catchi.domain.personality import Personality
 
 
 class Cat(BaseModel):
@@ -37,9 +38,7 @@ class Cat(BaseModel):
 
     # Lifecycle. Existing serialized cats without these fields default to
     # being freshly-born kittens — the first persist after load freezes the value.
-    born_at: datetime = Field(
-        default_factory=lambda: datetime.now(tz=timezone.utc)
-    )
+    born_at: datetime = Field(default_factory=lambda: datetime.now(tz=timezone.utc))
     life_stage: LifeStage = LifeStage.KITTEN
 
     interaction_history: list[InteractionRecord] = Field(default_factory=list)

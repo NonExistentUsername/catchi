@@ -14,6 +14,10 @@ import {
   startPolling,
   stopPolling,
   pollTick,
+  loadMoreLeaderboard,
+  openUsernameForm,
+  closeUsernameForm,
+  renameUsername,
 } from "./actions.js";
 
 initTelegram();
@@ -64,6 +68,35 @@ document.getElementById("rename-form").addEventListener("submit", (ev) => {
     return;
   }
   rename(value);
+});
+
+// ---------- Leaderboard + username rename ----------
+document.getElementById("lb-more").addEventListener("click", loadMoreLeaderboard);
+
+const meName = document.getElementById("me-name");
+meName.addEventListener("click", openUsernameForm);
+meName.addEventListener("keydown", (ev) => {
+  if (ev.key === "Enter" || ev.key === " ") {
+    ev.preventDefault();
+    openUsernameForm();
+  }
+});
+document
+  .getElementById("username-cancel")
+  .addEventListener("click", closeUsernameForm);
+document.getElementById("username-form").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  const value = document.getElementById("username-input").value.trim();
+  if (!value) {
+    toast("Username can't be empty");
+    haptic("warning");
+    return;
+  }
+  if (value === state.username) {
+    closeUsernameForm();
+    return;
+  }
+  renameUsername(value);
 });
 
 document.getElementById("details-toggle").addEventListener("click", () => {

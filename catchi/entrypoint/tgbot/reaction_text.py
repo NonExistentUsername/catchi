@@ -17,7 +17,6 @@ from catchi.domain.reactions import (
     Reaction,
 )
 
-
 MOOD_BADGES: dict[Mood, str] = {
     Mood.CONTENT: "😊",
     Mood.NEEDY: "🙀",

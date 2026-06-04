@@ -58,12 +58,11 @@ def fatigue(memory: MemoryTrace, interaction_name: str) -> float:
     return min(1.0, raw / tuning.FATIGUE_SOFT_CAP)
 
 
+from catchi.domain.behavior.state import EffectiveState  # noqa: E402
 from catchi.domain.interactions import Interaction  # noqa: E402
 from catchi.domain.needs import Needs  # noqa: E402
 from catchi.domain.personality import Personality  # noqa: E402
 from catchi.domain.reactions import Reaction  # noqa: E402
-
-from catchi.domain.behavior.state import EffectiveState  # noqa: E402
 
 
 @dataclass

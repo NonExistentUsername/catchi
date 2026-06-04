@@ -91,6 +91,4 @@ def test_tick_is_deterministic_given_same_inputs() -> None:
 
     assert result_a.needs == result_b.needs
     assert result_a.is_asleep == result_b.is_asleep
-    assert [type(e).__name__ for e in events_a] == [
-        type(e).__name__ for e in events_b
-    ]
+    assert [type(e).__name__ for e in events_a] == [type(e).__name__ for e in events_b]
