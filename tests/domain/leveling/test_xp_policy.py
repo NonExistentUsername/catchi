@@ -1,9 +1,10 @@
+import uuid
+
 import pytest
 
 from catchi.domain.interactions import Brush, Feed, GiveWater, Pet, Play
 from catchi.domain.leveling import interaction_xp, milestone_xp
 from catchi.domain.rewards import get_success_interaction_reward
-import uuid
 
 
 def test_interaction_xp_mirrors_coin_rewards() -> None:

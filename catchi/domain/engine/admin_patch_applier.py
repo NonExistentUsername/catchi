@@ -37,9 +37,7 @@ class AdminCatPatchApplier(BaseApplier):
     async def _handle(self, event: AdminCatPatchRequested) -> Cat | None:
         cat = await self._hot_state.get(event.cat_id)
         if cat is None:
-            await self._result_bus.publish(
-                event.request_id, {"error": "cat_missing"}
-            )
+            await self._result_bus.publish(event.request_id, {"error": "cat_missing"})
             return None
 
         update = build_patch_update(cat, event.patch)

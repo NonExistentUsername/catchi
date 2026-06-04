@@ -3,7 +3,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 
-from catchi.domain.behavior import DecisionTrace, InteractionContext, InteractionResolver
+from catchi.domain.behavior import (
+    DecisionTrace,
+    InteractionContext,
+    InteractionResolver,
+)
 from catchi.domain.behavior.applier import apply_reaction
 from catchi.domain.cat import Cat, PassiveCatUpdater
 from catchi.domain.interactions import Feed, Interaction, InteractionRecord
@@ -57,9 +61,7 @@ class InteractionService:
 
         strength = default_stage_multipliers(cat.life_stage).reaction_strength
         new_needs = apply_reaction(cat.needs, reaction, strength=strength)
-        record = InteractionRecord(
-            interaction=interaction, reaction=reaction, at=now
-        )
+        record = InteractionRecord(interaction=interaction, reaction=reaction, at=now)
         new_cat = cat.with_new_needs(new_needs, last_tick_update=now).with_new_record(
             record
         )

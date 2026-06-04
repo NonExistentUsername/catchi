@@ -1,7 +1,7 @@
 import random
+
 from catchi.domain.breed import BreedType
 from catchi.domain.personality.personality import Personality, PersonalityInfluence
-
 
 _BREED_INFLUENCES: dict[BreedType, PersonalityInfluence] = {
     # Gentle giant: friendly with people and other cats, playful but even-tempered.
@@ -220,9 +220,7 @@ class PersonalityFactory:
     def get_personality_influence(self, breed: BreedType) -> PersonalityInfluence:
         return _BREED_INFLUENCES.get(breed, PersonalityInfluence())
 
-    def generate_random_personality(
-        self, seed: int | str | None = None
-    ) -> Personality:
+    def generate_random_personality(self, seed: int | str | None = None) -> Personality:
         # Use normal distribution around 0.5 for more realistic personalities
         rng = random.Random(seed)
 

@@ -1,9 +1,9 @@
-import uuid
 import random
+import uuid
 from typing import assert_never
+
 from catchi.domain.food.food import Food
 from catchi.domain.food.types import FoodType
-
 
 _FOOD_NAMES: dict[FoodType, tuple[str, ...]] = {
     FoodType.APPLE: (

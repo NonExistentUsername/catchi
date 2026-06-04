@@ -1,12 +1,11 @@
 from typing import TYPE_CHECKING
 
+from catchi.adapters.repositories.inventory import IInventoryRepository
+from catchi.adapters.repositories.wallets import IWalletRepository
+from catchi.domain.inventory import Inventory, InventoryFactory
 from catchi.domain.profile.identity import ProfileIdentity, Provider
 from catchi.domain.profile.profile import Profile
-
 from catchi.domain.wallet import Wallet, WalletFactory
-from catchi.domain.inventory import Inventory, InventoryFactory
-from catchi.adapters.repositories.wallets import IWalletRepository
-from catchi.adapters.repositories.inventory import IInventoryRepository
 
 if TYPE_CHECKING:
     from catchi.adapters.repositories.profiles import IProfileRepository
@@ -22,9 +21,7 @@ async def get_profile_by_identity(
         return await repository.get_by_identity(provider, external_id)
     except ValueError:
         new_profile = Profile(
-            identities=[
-                ProfileIdentity(provider=provider, external_id=external_id)
-            ]
+            identities=[ProfileIdentity(provider=provider, external_id=external_id)]
         )
         await repository.save(new_profile)
         return new_profile

@@ -1,9 +1,14 @@
 """Per-stage gameplay effects: decay rates and reaction strength."""
+
 from datetime import timedelta
 
 from catchi.domain.behavior.applier import apply_reaction
 from catchi.domain.cat import CatFactory, PassiveCatUpdater
-from catchi.domain.lifecycle import LifeStage, StageMultipliers, default_stage_multipliers
+from catchi.domain.lifecycle import (
+    LifeStage,
+    StageMultipliers,
+    default_stage_multipliers,
+)
 from catchi.domain.needs import Needs, PassiveNeedsUpdater
 from catchi.domain.reactions import Petted
 
@@ -73,5 +78,7 @@ def test_default_stage_multipliers_for_kitten_overreacts() -> None:
 def test_explicit_stage_multipliers_override_defaults() -> None:
     needs = Needs(happiness=0.5)
     custom = StageMultipliers(reaction_strength=2.0)
-    boosted = apply_reaction(needs, Petted(happiness_increase=0.1), strength=custom.reaction_strength)
+    boosted = apply_reaction(
+        needs, Petted(happiness_increase=0.1), strength=custom.reaction_strength
+    )
     assert boosted.happiness == 0.7

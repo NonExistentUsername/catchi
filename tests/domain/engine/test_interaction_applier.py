@@ -17,7 +17,6 @@ from catchi.domain.interactions import Pet
 from catchi.domain.inventory import Inventory
 from catchi.domain.wallet import Wallet
 
-
 _NUM_SHARDS = 1
 
 
@@ -51,7 +50,8 @@ def applier_factory(redis, tmp_path):
 
 
 async def test_unexpected_exception_publishes_error_envelope(
-    applier_factory, redis,
+    applier_factory,
+    redis,
 ) -> None:
     applier, wallet, inventory, wallets_repo, inventories_repo = applier_factory(
         _CrashingInteractionService()

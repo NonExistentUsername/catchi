@@ -1,6 +1,9 @@
 from __future__ import annotations
+
 import uuid
+
 from pydantic import BaseModel, ConfigDict, Field
+
 from catchi.domain.food import Food
 
 ITEM_TYPE = Food

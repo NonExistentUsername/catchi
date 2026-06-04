@@ -46,9 +46,7 @@ class ShopApplier(BaseApplier):
     async def _handle(self, event: BuyItemQueued) -> None:
         try:
             wallet = await self._wallets_repository.get_by_id(event.wallet_id)
-            inventory = await self._inventories_repository.get_by_id(
-                event.inventory_id
-            )
+            inventory = await self._inventories_repository.get_by_id(event.inventory_id)
         except ValueError as err:
             await self._result_bus.publish(event.request_id, {"error": str(err)})
             return
@@ -75,8 +73,10 @@ class ShopApplier(BaseApplier):
             )
         except ValueError as err:
             message = str(err)
-            detail = "insufficient_balance" if "Insufficient balance" in message else (
-                "inventory_full" if "Inventory is full" in message else message
+            detail = (
+                "insufficient_balance"
+                if "Insufficient balance" in message
+                else ("inventory_full" if "Inventory is full" in message else message)
             )
             await self._result_bus.publish(event.request_id, {"error": detail})
             return

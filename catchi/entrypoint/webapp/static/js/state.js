@@ -1,6 +1,7 @@
 // The single client-side state object and its mutators (no rendering here).
 export const state = {
   telegram_id: null,
+  username: "",
   cats: [],
   selectedCatId: null,
   cat: null, // the currently-selected cat (derived from cats + selectedCatId)
@@ -13,6 +14,7 @@ export const state = {
 
 export function applyMeData(data) {
   state.telegram_id = data.telegram_id;
+  if (data.username != null) state.username = data.username;
   state.cats = data.cats || [];
   state.maxCapacity = data.max_cat_capacity || 1;
   state.nextUnlock = data.next_unlock || null;

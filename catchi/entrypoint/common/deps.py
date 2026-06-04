@@ -17,6 +17,7 @@ from catchi.adapters.interaction_bus import (
     IInteractionResultBus,
     RedisInteractionResultBus,
 )
+from catchi.adapters.leaderboard import ILeaderboard, RedisLeaderboard
 from catchi.adapters.repositories import (
     ICatRepository,
     IHouseRepository,
@@ -54,6 +55,7 @@ class EntrypointDeps:
     snapshot_store: ISnapshotStore
     interaction_result_bus: IInteractionResultBus
     cat_read_adapter: CatReadAdapter
+    leaderboard: ILeaderboard
 
 
 def build_entrypoint_deps() -> EntrypointDeps:
@@ -61,28 +63,23 @@ def build_entrypoint_deps() -> EntrypointDeps:
     data_dir.mkdir(parents=True, exist_ok=True)
 
     cats_repository = LocalFileCatRepository(str(data_dir / "cats.json"))
-    profiles_repository = LocalFileProfileRepository(
-        str(data_dir / "profiles.json")
-    )
+    profiles_repository = LocalFileProfileRepository(str(data_dir / "profiles.json"))
     wallets_repository = LocalFileWalletRepository(str(data_dir / "wallets.json"))
     inventories_repository = LocalFileInventoryRepository(
         str(data_dir / "inventories.json")
     )
-    memorials_repository = LocalFileMemorialRepository(
-        str(data_dir / "memorials.json")
-    )
+    memorials_repository = LocalFileMemorialRepository(str(data_dir / "memorials.json"))
     houses_repository = LocalFileHouseRepository(str(data_dir / "houses.json"))
 
     cat_updater = PassiveCatUpdater(needs_updater=PassiveNeedsUpdater())
 
     redis_client: Redis = Redis.from_url(settings.redis_url, decode_responses=False)
-    event_log = RedisStreamEventLog(
-        redis_client, maxlen=settings.engine_stream_maxlen
-    )
+    event_log = RedisStreamEventLog(redis_client, maxlen=settings.engine_stream_maxlen)
     hot_state_cache = RedisHotStateCache(redis_client)
     house_hot_state_cache = RedisHouseHotStateCache(redis_client)
     snapshot_store = LocalFileSnapshotStore(data_dir / "snapshots")
     interaction_result_bus = RedisInteractionResultBus(redis_client)
+    leaderboard = RedisLeaderboard(redis_client)
     cat_read_adapter = CatReadAdapter(
         cache=hot_state_cache,
         snapshots=snapshot_store,
@@ -107,4 +104,5 @@ def build_entrypoint_deps() -> EntrypointDeps:
         snapshot_store=snapshot_store,
         interaction_result_bus=interaction_result_bus,
         cat_read_adapter=cat_read_adapter,
+        leaderboard=leaderboard,
     )

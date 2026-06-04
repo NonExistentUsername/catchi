@@ -1,12 +1,12 @@
 from catchi.domain.interactions.interactions import (
+    BaseInteraction,
+    Brush,
     Feed,
     GiveWater,
-    Play,
-    Brush,
-    Pet,
     Interaction,
-    BaseInteraction,
     InteractionRecord,
+    Pet,
+    Play,
 )
 
 __all__ = [

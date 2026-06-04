@@ -26,3 +26,7 @@ class LocalFileProfileRepository(LocalFileRepository[Profile], IProfileRepositor
                     return Profile(**profile_data)
 
         raise ValueError("Profile not found")
+
+    async def list_all(self) -> list[Profile]:
+        data = self._read_json_file()
+        return [Profile(**raw) for raw in data.values()]

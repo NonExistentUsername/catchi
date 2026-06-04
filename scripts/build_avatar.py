@@ -23,18 +23,19 @@ OUT_DIR = REPO_ROOT / "catchi" / "entrypoint" / "webapp" / "static"
 
 
 # ---------- palette (RGBA) ----------
-PEACH = (255, 198, 181, 255)           # main background
-PEACH_DITHER = (250, 190, 172, 255)    # 1-shade darker for dither band
-SPARKLE_BASE = (239, 164, 148, 255)    # darker-peach sparkle arm
+PEACH = (255, 198, 181, 255)  # main background
+PEACH_DITHER = (250, 190, 172, 255)  # 1-shade darker for dither band
+SPARKLE_BASE = (239, 164, 148, 255)  # darker-peach sparkle arm
 SPARKLE_HIGHLIGHT = (255, 232, 220, 255)  # cream highlight at sparkle center
-SHADOW = (130, 70, 65, 120)            # warm translucent shadow
+SHADOW = (130, 70, 65, 120)  # warm translucent shadow
 
-NATIVE = 64          # design grid
-SAFE_RADIUS = 30     # Telegram circle-crop safe zone
+NATIVE = 64  # design grid
+SAFE_RADIUS = 30  # Telegram circle-crop safe zone
 CENTER = (NATIVE // 2, NATIVE // 2)
 
 
 # ---------- sprite extraction ----------
+
 
 @dataclass(frozen=True)
 class Source:
@@ -53,6 +54,7 @@ def load_cat(src: Source) -> Image.Image:
 
 
 # ---------- composition helpers (all in native 64-pixel units) ----------
+
 
 def within_safe_zone(x: int, y: int) -> bool:
     dx, dy = x - CENTER[0], y - CENTER[1]
@@ -98,6 +100,7 @@ def draw_dither_band(canvas: Image.Image) -> None:
 
 # ---------- main composition ----------
 
+
 def build(cat_native: Image.Image) -> Image.Image:
     canvas = Image.new("RGBA", (NATIVE, NATIVE), PEACH)
 
@@ -105,11 +108,11 @@ def build(cat_native: Image.Image) -> Image.Image:
 
     # Sparkles arranged around the cat's head — all inside the safe zone.
     sparkle_positions = [
-        (13, 10),   # upper-left
-        (32, 5),    # top-center, above ears
-        (51, 10),   # upper-right
-        (6, 26),    # left flank
-        (58, 26),   # right flank (tail side)
+        (13, 10),  # upper-left
+        (32, 5),  # top-center, above ears
+        (51, 10),  # upper-right
+        (6, 26),  # left flank
+        (58, 26),  # right flank (tail side)
     ]
     for x, y in sparkle_positions:
         if within_safe_zone(x, y):
@@ -118,7 +121,7 @@ def build(cat_native: Image.Image) -> Image.Image:
     # Cat — bottom-anchored, horizontally centered.
     cat_w, cat_h = cat_native.size
     cx = NATIVE // 2
-    cat_top = NATIVE - cat_h - 3       # 3px below = room for shadow + margin
+    cat_top = NATIVE - cat_h - 3  # 3px below = room for shadow + margin
     canvas.alpha_composite(cat_native, (cx - cat_w // 2, cat_top))
 
     # Shadow under the feet (drawn AFTER the cat so it visually touches).
@@ -141,7 +144,9 @@ VARIANTS = {
 }
 
 
-def save(img_native: Image.Image, stem: str, sizes: tuple[int, ...] = (512, 640)) -> None:
+def save(
+    img_native: Image.Image, stem: str, sizes: tuple[int, ...] = (512, 640)
+) -> None:
     for size in sizes:
         out = upscale_nearest(img_native, size)
         suffix = "" if size == sizes[0] else f"-{size}"

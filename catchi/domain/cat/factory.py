@@ -2,11 +2,11 @@ import random
 import uuid
 from datetime import datetime, timezone
 
-from catchi.domain.personality import Personality, PersonalityFactory
 from catchi.domain.breed import BreedType
-from catchi.domain.needs import Needs
 from catchi.domain.cat.cat import Cat
 from catchi.domain.lifecycle import LifeStage
+from catchi.domain.needs import Needs
+from catchi.domain.personality import Personality, PersonalityFactory
 
 
 class CatFactory:

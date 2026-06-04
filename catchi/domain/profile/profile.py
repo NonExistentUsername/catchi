@@ -2,10 +2,11 @@ from __future__ import annotations
 
 import uuid
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from catchi.domain.leveling import ProfileLevel
 from catchi.domain.profile.identity import ProfileIdentity, Provider
+from catchi.domain.profile.username import default_username_for, normalize_username
 
 
 class Profile(BaseModel):
@@ -14,6 +15,12 @@ class Profile(BaseModel):
     # to a profile only at the edges — the domain never keys off a platform id.
     profile_id: uuid.UUID = Field(default_factory=uuid.uuid4)
     identities: list[ProfileIdentity] = Field(default_factory=list)
+
+    # Public display name shown on the leaderboard. Empty means "not yet
+    # assigned"; the validator below fills a stable `User<digits>` default derived
+    # from `profile_id`, so new and legacy records (no `username` key) both get a
+    # consistent name with no migration. Users can override it via rename.
+    username: str = ""
 
     wallet_id: uuid.UUID | None = None
     inventory_id: uuid.UUID | None = None
@@ -29,10 +36,25 @@ class Profile(BaseModel):
     # unknown keys by default, so existing JSON records deserialize fine and the
     # stale keys are dropped on the next save (the migration backfills `identities`).
 
+    @model_validator(mode="after")
+    def _ensure_username(self) -> Profile:
+        if not self.username:
+            self.username = default_username_for(self.profile_id)
+            # Mark it set so the derived default survives model_dump(exclude_unset=True).
+            self.__pydantic_fields_set__.add("username")
+        return self
+
+    def with_username(self, username: str) -> Profile:
+        """Return a Profile with a validated `username` set (copy-on-write).
+
+        Raises ValueError on an invalid name (see `normalize_username`), so the
+        domain can't persist an empty/garbage username even if a caller skips the
+        request-layer validation.
+        """
+        return self.model_copy(update={"username": normalize_username(username)})
+
     def identity_for(self, provider: Provider) -> ProfileIdentity | None:
-        return next(
-            (i for i in self.identities if i.provider == provider), None
-        )
+        return next((i for i in self.identities if i.provider == provider), None)
 
     def has_identity(self, provider: Provider, external_id: str) -> bool:
         return any(
@@ -44,9 +66,7 @@ class Profile(BaseModel):
         """Return a Profile with `identity` linked (no-op if already present)."""
         if self.has_identity(identity.provider, identity.external_id):
             return self
-        return self.model_copy(
-            update={"identities": [*self.identities, identity]}
-        )
+        return self.model_copy(update={"identities": [*self.identities, identity]})
 
     def gain_experience(self, amount: int) -> tuple[Profile, int]:
         """Grant `amount` XP, returning a new Profile and the number of levels gained.

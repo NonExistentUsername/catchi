@@ -27,9 +27,7 @@ class LocalFileSnapshotStore(ISnapshotStore):
             "last_stream_id": last_stream_id,
             "taken_at": datetime.now(tz=timezone.utc).isoformat(),
         }
-        await asyncio.to_thread(
-            self._atomic_write, path, json.dumps(payload, indent=2)
-        )
+        await asyncio.to_thread(self._atomic_write, path, json.dumps(payload, indent=2))
 
     async def load_latest(self, cat_id: uuid.UUID) -> tuple[Cat, str] | None:
         path = self._path(cat_id)

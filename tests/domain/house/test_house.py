@@ -6,9 +6,7 @@ from catchi.domain.house import House
 
 
 def _house(*, profile_id=None, capacity: int = 1) -> House:
-    return House(
-        profile_id=profile_id or uuid4(), max_cat_capacity=capacity
-    )
+    return House(profile_id=profile_id or uuid4(), max_cat_capacity=capacity)
 
 
 def test_with_capacity_raises_cap_immutably() -> None:

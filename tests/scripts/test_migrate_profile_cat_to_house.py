@@ -82,9 +82,10 @@ async def test_skips_profile_without_cat_id(repos) -> None:
     assert report.no_cat_id == 1
 
     profiles_after = json.loads(profiles_path.read_text())
-    assert "house_id" not in profiles_after[pid] or profiles_after[pid].get(
-        "house_id"
-    ) is None
+    assert (
+        "house_id" not in profiles_after[pid]
+        or profiles_after[pid].get("house_id") is None
+    )
 
 
 async def test_idempotent(repos) -> None:

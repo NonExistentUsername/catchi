@@ -10,7 +10,6 @@ from catchi.domain.events import InteractionQueued
 from catchi.domain.interactions import Brush, GiveWater, Interaction, Pet, Play
 from catchi.entrypoint.common._engine_request import submit_request
 
-
 INTERACTION_DEFAULTS: dict[str, Callable[[], Interaction]] = {
     "pet": lambda: Pet(duration_seconds=10.0),
     "water": lambda: GiveWater(amount=0.5),

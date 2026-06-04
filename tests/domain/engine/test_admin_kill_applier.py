@@ -13,7 +13,6 @@ from catchi.domain.events import AdminKillCatRequested, CatDied, CatRemovedFromH
 from catchi.domain.house import House
 from catchi.domain.memorial import CatMemorial
 
-
 _NUM_SHARDS = 1
 _ACTOR = 7777
 _OWNER = uuid.uuid4()

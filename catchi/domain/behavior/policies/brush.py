@@ -51,10 +51,22 @@ class BrushPolicy:
         trace.stage1_probabilities = {"accept": p_accept, "refuse": 1.0 - p_accept}
         trace.factors.extend(
             [
-                ("tolerance", state.tolerance * tuning.BRUSH_TOLERANCE_WEIGHT, "+accept"),
+                (
+                    "tolerance",
+                    state.tolerance * tuning.BRUSH_TOLERANCE_WEIGHT,
+                    "+accept",
+                ),
                 ("dirtiness", dirtiness * tuning.BRUSH_DIRTY_WEIGHT, "+accept"),
-                ("grooming_trait", personality.grooming * tuning.BRUSH_GROOMING_WEIGHT, "+accept"),
-                ("channel_valence", channel_val * tuning.BRUSH_CHANNEL_VAL_WEIGHT, "+accept"),
+                (
+                    "grooming_trait",
+                    personality.grooming * tuning.BRUSH_GROOMING_WEIGHT,
+                    "+accept",
+                ),
+                (
+                    "channel_valence",
+                    channel_val * tuning.BRUSH_CHANNEL_VAL_WEIGHT,
+                    "+accept",
+                ),
                 ("fatigue", fatigue_term * tuning.BRUSH_FATIGUE_PENALTY, "+refuse"),
             ]
         )
@@ -72,10 +84,13 @@ class BrushPolicy:
                 + tuning.BRUSH_HAPPINESS_BOND_WEIGHT * state.bond,
                 sigma=tuning.BRUSH_NOISE_SIGMA,
             )
-            return Brushed(
-                cleanliness_increase=clean_gain,
-                happiness_increase=happiness_gain,
-            ), trace
+            return (
+                Brushed(
+                    cleanliness_increase=clean_gain,
+                    happiness_increase=happiness_gain,
+                ),
+                trace,
+            )
 
         clean_drop = sample_intensity(
             rng,
@@ -87,7 +102,10 @@ class BrushPolicy:
             mean=tuning.BRUSH_REFUSE_HAPPINESS_MEAN,
             sigma=tuning.BRUSH_REFUSE_NOISE_SIGMA,
         )
-        return CatRefusedBrushing(
-            cleanliness_decrease=clean_drop,
-            happiness_decrease=happiness_drop,
-        ), trace
+        return (
+            CatRefusedBrushing(
+                cleanliness_decrease=clean_drop,
+                happiness_decrease=happiness_drop,
+            ),
+            trace,
+        )

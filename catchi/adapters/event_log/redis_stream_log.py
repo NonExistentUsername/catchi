@@ -71,9 +71,7 @@ class RedisStreamEventLog(IEventLog):
                             _stream_key(shard_index), group, stream_id
                         )
                     except Exception:  # noqa: BLE001
-                        logger.warning(
-                            "failed to ack skipped event id=%s", stream_id
-                        )
+                        logger.warning("failed to ack skipped event id=%s", stream_id)
                     continue
                 out.append((stream_id, event))
         return out

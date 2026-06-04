@@ -3,8 +3,7 @@ from datetime import datetime, timedelta, timezone
 from catchi.domain.cat import CatFactory
 from catchi.domain.engine import LifeStageWatcher
 from catchi.domain.events import LifeStageAdvanced
-from catchi.domain.lifecycle import LifeStage, LifecycleConfig
-
+from catchi.domain.lifecycle import LifecycleConfig, LifeStage
 
 _CONFIG = LifecycleConfig(base_lifespan_days=10.0)
 

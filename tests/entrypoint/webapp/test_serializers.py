@@ -49,8 +49,10 @@ def test_cat_to_view_includes_lifecycle_fields() -> None:
 
 
 def test_cat_to_view_reports_life_stage_after_advance() -> None:
-    cat = CatFactory().create_cat(name="Mochi", seed=1).with_advanced_stage(
-        LifeStage.SENIOR
+    cat = (
+        CatFactory()
+        .create_cat(name="Mochi", seed=1)
+        .with_advanced_stage(LifeStage.SENIOR)
     )
     view = cat_to_view(cat)
     assert view.life_stage == LifeStage.SENIOR.value
@@ -75,9 +77,7 @@ def test_next_unlock_to_view_none_when_fully_unlocked() -> None:
 
 def test_cat_to_view_age_increases_with_old_birth() -> None:
     cat = CatFactory().create_cat(name="Mochi", seed=1)
-    aged = cat.model_copy(
-        update={"born_at": cat.born_at - timedelta(days=3)}
-    )
+    aged = cat.model_copy(update={"born_at": cat.born_at - timedelta(days=3)})
     fresh_view = cat_to_view(cat)
     aged_view = cat_to_view(aged)
     assert aged_view.age_seconds > fresh_view.age_seconds + 86_000

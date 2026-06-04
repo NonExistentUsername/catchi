@@ -3,6 +3,8 @@ from catchi.adapters.repositories.inventory.interfaces import IInventoryReposito
 from catchi.domain.inventory import Inventory
 
 
-class LocalFileInventoryRepository(LocalFileRepository[Inventory], IInventoryRepository):
+class LocalFileInventoryRepository(
+    LocalFileRepository[Inventory], IInventoryRepository
+):
     def __init__(self, file_path: str):
         super().__init__(file_path, Inventory, lambda inv: inv.inventory_id)

@@ -25,24 +25,22 @@ from catchi.domain.engine import (
     apply_event,
     short_cat_id,
 )
-from catchi.domain.leveling import milestone_xp
-from catchi.domain.services.profile_leveling_service import ProfileLevelingService
 from catchi.domain.events import (
-    AdminCatPatchRequested,
     AdminCatPatched,
+    AdminCatPatchRequested,
     AdminKillCatRequested,
-    AdminSilentReadoptRequested,
     AdminSilentReadopted,
+    AdminSilentReadoptRequested,
     AdoptCatRequested,
     AdoptedCat,
     BuyItemQueued,
     CatAddedToHouse,
     CatDied,
-    DomainEvent,
-    HouseCapacityIncreased,
     CatRemovedFromHouse,
     CatRenamed,
     CatRenameRequested,
+    DomainEvent,
+    HouseCapacityIncreased,
     HouseCreated,
     HouseCreationRequested,
     InteractionOccurred,
@@ -54,6 +52,8 @@ from catchi.domain.events import (
     WentToSleep,
     WokeUp,
 )
+from catchi.domain.leveling import milestone_xp
+from catchi.domain.services.profile_leveling_service import ProfileLevelingService
 
 logger = logging.getLogger(__name__)
 
@@ -494,9 +494,7 @@ class ShardWorker:
             return None
         return house.profile_id if house is not None else None
 
-    async def _publish_stage_advance(
-        self, cat: Cat, event: LifeStageAdvanced
-    ) -> None:
+    async def _publish_stage_advance(self, cat: Cat, event: LifeStageAdvanced) -> None:
         if self._notification_bus is None:
             return
         profile_id = await self._resolve_owner_profile_id(cat)
@@ -519,9 +517,7 @@ class ShardWorker:
                 exc_info=True,
             )
 
-    async def _award_stage_advance_xp(
-        self, cat: Cat, event: LifeStageAdvanced
-    ) -> None:
+    async def _award_stage_advance_xp(self, cat: Cat, event: LifeStageAdvanced) -> None:
         """Grant the owner milestone XP when one of their cats advances a life stage."""
         if self._leveling_service is None:
             return

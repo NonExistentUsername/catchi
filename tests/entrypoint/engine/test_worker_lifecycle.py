@@ -23,20 +23,26 @@ from catchi.domain.engine import (
     SleepWatcher,
     TickProcessor,
 )
-from catchi.domain.events import AdoptCatRequested, AdoptedCat, CatDied, LifeStageAdvanced
+from catchi.domain.events import (
+    AdoptCatRequested,
+    AdoptedCat,
+    CatDied,
+    LifeStageAdvanced,
+)
 from catchi.domain.house import House
 from catchi.domain.lifecycle import LifecycleConfig
 from catchi.domain.needs import PassiveNeedsUpdater
 from catchi.domain.profile import Profile
 from catchi.entrypoint.engine.worker import ShardWorker
 
-
 _NUM_SHARDS = 1
 
 
 @pytest.fixture
 def lifecycle_worker_factory(redis, tmp_path):
-    def _build(*, base_lifespan_days: float = 10.0, force_death: bool = False) -> ShardWorker:
+    def _build(
+        *, base_lifespan_days: float = 10.0, force_death: bool = False
+    ) -> ShardWorker:
         config = LifecycleConfig(base_lifespan_days=base_lifespan_days)
         rng = (lambda: 0.0) if force_death else (lambda: 0.99)
         processor = TickProcessor(
@@ -96,9 +102,7 @@ async def test_aged_cat_advances_life_stage_through_worker_tick(
 
     event_log = RedisStreamEventLog(redis)
     shard = compute_shard(cat.cat_id, _NUM_SHARDS)
-    await event_log.append(
-        shard, AdoptedCat(cat_id=cat.cat_id, at=born, cat=cat)
-    )
+    await event_log.append(shard, AdoptedCat(cat_id=cat.cat_id, at=born, cat=cat))
 
     await worker.run_once()
 
@@ -112,18 +116,20 @@ async def test_overdue_cat_dies_writes_memorial_and_frees_house(
 ) -> None:
     worker = lifecycle_worker_factory(force_death=True)
 
-    born = datetime.now(tz=timezone.utc) - timedelta(days=20)  # 2× lifespan, past hard cap
+    born = datetime.now(tz=timezone.utc) - timedelta(
+        days=20
+    )  # 2× lifespan, past hard cap
     profile_id = uuid.uuid4()
     house = House(profile_id=profile_id, max_cat_capacity=1)
-    cat = CatFactory().create_cat(name="Mochi", seed=1, born_at=born, house_id=house.house_id)
+    cat = CatFactory().create_cat(
+        name="Mochi", seed=1, born_at=born, house_id=house.house_id
+    )
     house = house.add_cat(cat.cat_id)
     await RedisHouseHotStateCache(redis).set(house.house_id, house)
 
     event_log = RedisStreamEventLog(redis)
     shard = compute_shard(cat.cat_id, _NUM_SHARDS)
-    await event_log.append(
-        shard, AdoptedCat(cat_id=cat.cat_id, at=born, cat=cat)
-    )
+    await event_log.append(shard, AdoptedCat(cat_id=cat.cat_id, at=born, cat=cat))
 
     await worker.run_once()
 
@@ -150,9 +156,7 @@ async def test_overdue_cat_dies_writes_memorial_and_frees_house(
     assert stored.is_dead is True
 
 
-async def test_rejected_adoption_does_not_poison_owned_map(
-    redis, tmp_path
-) -> None:
+async def test_rejected_adoption_does_not_poison_owned_map(redis, tmp_path) -> None:
     """A rejected adoption (full house) must not store None in _owned, which
     would crash subsequent ticks calling cat.is_dead on None.
     """
@@ -178,7 +182,9 @@ async def test_rejected_adoption_does_not_poison_owned_map(
         death_watcher=DeathWatcher(config, random_source=lambda: 0.99),
     )
     death_side_effects = DeathSideEffects(
-        memorial_repository=LocalFileMemorialRepository(str(tmp_path / "memorials.json")),
+        memorial_repository=LocalFileMemorialRepository(
+            str(tmp_path / "memorials.json")
+        ),
         notification_bus=None,
         house_hot_state=house_hot_state,
         houses_repository=LocalFileHouseRepository(str(tmp_path / "houses.json")),
@@ -234,27 +240,23 @@ async def test_dead_cat_stops_emitting_events_on_subsequent_ticks(
 
     born = datetime.now(tz=timezone.utc) - timedelta(days=20)
     house = House(profile_id=uuid.uuid4(), max_cat_capacity=1)
-    cat = CatFactory().create_cat(name="Mochi", seed=1, born_at=born, house_id=house.house_id)
+    cat = CatFactory().create_cat(
+        name="Mochi", seed=1, born_at=born, house_id=house.house_id
+    )
     house = house.add_cat(cat.cat_id)
     await RedisHouseHotStateCache(redis).set(house.house_id, house)
 
     event_log = RedisStreamEventLog(redis)
     shard = compute_shard(cat.cat_id, _NUM_SHARDS)
-    await event_log.append(
-        shard, AdoptedCat(cat_id=cat.cat_id, at=born, cat=cat)
-    )
+    await event_log.append(shard, AdoptedCat(cat_id=cat.cat_id, at=born, cat=cat))
 
     await worker.run_once()  # death happens here
     facts_before = await event_log.read_after(shard, "0", count=100)
-    death_count_before = sum(
-        1 for _sid, e in facts_before if isinstance(e, CatDied)
-    )
+    death_count_before = sum(1 for _sid, e in facts_before if isinstance(e, CatDied))
 
     await worker.run_once()
     facts_after = await event_log.read_after(shard, "0", count=100)
-    death_count_after = sum(
-        1 for _sid, e in facts_after if isinstance(e, CatDied)
-    )
+    death_count_after = sum(1 for _sid, e in facts_after if isinstance(e, CatDied))
 
     assert death_count_before == 1
     assert death_count_after == 1

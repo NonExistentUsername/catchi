@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="/static/css/shop.css" />
 <link rel="stylesheet" href="/static/css/me.css" />
 <link rel="stylesheet" href="/static/css/planet.css" />
+<link rel="stylesheet" href="/static/css/leaderboard.css" />
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
@@ -101,9 +102,24 @@
     <div class="memorial-list" id="memorial-list"></div>
   </section>
 
+  <section class="view hidden" id="view-leaderboard" data-view="leaderboard">
+    <div class="me-header">
+      <h2><span class="ico" style="--icon:url(/static/ui/icons/star.png)"></span> Leaderboard</h2>
+      <span class="lb-count" id="lb-count"></span>
+    </div>
+    <div class="lb-list" id="lb-list"></div>
+    <button class="btn ghost lb-more hidden" id="lb-more" type="button">Load more</button>
+    <div class="lb-me hidden" id="lb-me"></div>
+  </section>
+
   <section class="view hidden" id="view-me" data-view="me">
     <div class="me-header">
-      <h2 id="me-name">Profile</h2>
+      <h2 id="me-name" class="me-username" role="button" tabindex="0" title="Tap to rename">Profile</h2>
+      <form id="username-form" class="rename-form hidden" autocomplete="off">
+        <input id="username-input" class="rename-input" type="text" minlength="3" maxlength="20" aria-label="New username" />
+        <button class="btn primary" type="submit">Save</button>
+        <button class="btn ghost" type="button" id="username-cancel">Cancel</button>
+      </form>
     </div>
     <div class="level-card">
       <div class="level-head">
@@ -133,6 +149,7 @@
   <button class="tab" data-tab="cats" aria-pressed="false" aria-label="Cats roster"><span class="ico" style="--icon:url(/static/ui/icons/house.png)"></span><span>Cats</span></button>
   <button class="tab" data-tab="shop" aria-pressed="false" aria-label="Shop view"><span class="ico" style="--icon:url(/static/ui/icons/coin.png)"></span><span>Shop</span></button>
   <button class="tab" data-tab="planet" aria-pressed="false" aria-label="Cat planet"><span class="ico" style="--icon:url(/static/ui/icons/planet.png)"></span><span>Planet</span></button>
+  <button class="tab" data-tab="leaderboard" aria-pressed="false" aria-label="Leaderboard"><span class="ico" style="--icon:url(/static/ui/icons/star.png)"></span><span>Top</span></button>
   <button class="tab" data-tab="me" aria-pressed="false" aria-label="Profile view"><span class="ico" style="--icon:url(/static/ui/icons/bag.png)"></span><span>Me</span></button>
 </nav>
 

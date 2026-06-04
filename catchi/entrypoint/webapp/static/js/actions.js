@@ -15,6 +15,7 @@ import {
   renderMe,
   renderShop,
   renderMemorialList,
+  renderLeaderboard,
   switchTab,
   toast,
 } from "./ui.js";
@@ -101,21 +102,29 @@ export function selectCat(catId) {
   switchTab("cat");
 }
 
-export function openRenameForm() {
-  if (!state.cat || state.cat.is_dead) return;
-  const form = document.getElementById("rename-form");
-  const input = document.getElementById("rename-input");
-  const heading = document.getElementById("cat-name");
-  input.value = state.cat.name;
-  heading.classList.add("hidden");
-  form.classList.remove("hidden");
+// Shared inline-editor toggle: hide a heading, reveal its edit form, focus+select
+// the input. Used by both the cat-rename and username-rename forms.
+function openInlineEditor(headingId, formId, inputId, value) {
+  const input = document.getElementById(inputId);
+  input.value = value;
+  document.getElementById(headingId).classList.add("hidden");
+  document.getElementById(formId).classList.remove("hidden");
   input.focus();
   input.select();
 }
 
+function closeInlineEditor(headingId, formId) {
+  document.getElementById(formId).classList.add("hidden");
+  document.getElementById(headingId).classList.remove("hidden");
+}
+
+export function openRenameForm() {
+  if (!state.cat || state.cat.is_dead) return;
+  openInlineEditor("cat-name", "rename-form", "rename-input", state.cat.name);
+}
+
 export function closeRenameForm() {
-  document.getElementById("rename-form").classList.add("hidden");
-  document.getElementById("cat-name").classList.remove("hidden");
+  closeInlineEditor("cat-name", "rename-form");
 }
 
 export async function rename(newName) {
@@ -190,6 +199,84 @@ export function openFeedPicker() {
     items.appendChild(row);
   }
   picker.classList.remove("hidden");
+}
+
+// ---------- Leaderboard ----------
+// Offset paging over a live ranking, made safe on the client: `lbSeen` tracks the
+// ids already rendered so a row never appears twice (across pages or as the pinned
+// "you" row); `lbLoading` debounces double-taps; `lbRequestId` lets a fresh load
+// (e.g. re-opening the tab) supersede an in-flight page so its late response is
+// discarded instead of corrupting the list.
+const LB_PAGE = 50;
+let lbOffset = 0;
+let lbTotal = 0;
+const lbSeen = new Set();
+let lbLoading = false;
+let lbRequestId = 0;
+
+export async function loadLeaderboard() {
+  const reqId = ++lbRequestId; // a fresh load preempts any in-flight page
+  lbLoading = true;
+  lbOffset = 0;
+  lbTotal = 0;
+  try {
+    const data = await api(`/api/leaderboard?limit=${LB_PAGE}&offset=0`);
+    if (reqId !== lbRequestId) return;
+    lbTotal = data.total;
+    lbOffset = data.entries.length;
+    renderLeaderboard(data, { append: false, hasMore: lbOffset < lbTotal, seen: lbSeen });
+  } catch (err) {
+    if (reqId !== lbRequestId) return;
+    renderLeaderboard(
+      { entries: [], total: 0, me: null },
+      { append: false, hasMore: false, seen: lbSeen }
+    );
+  } finally {
+    if (reqId === lbRequestId) lbLoading = false;
+  }
+}
+
+export async function loadMoreLeaderboard() {
+  if (lbLoading || lbOffset >= lbTotal) return;
+  const reqId = lbRequestId;
+  lbLoading = true;
+  try {
+    const data = await api(`/api/leaderboard?limit=${LB_PAGE}&offset=${lbOffset}`);
+    if (reqId !== lbRequestId) return; // a fresh load superseded this page
+    lbOffset += data.entries.length;
+    renderLeaderboard(data, { append: true, hasMore: lbOffset < lbTotal, seen: lbSeen });
+  } catch (err) {
+    if (reqId === lbRequestId) toast(translateError(err));
+  } finally {
+    if (reqId === lbRequestId) lbLoading = false;
+  }
+}
+
+export function openUsernameForm() {
+  openInlineEditor("me-name", "username-form", "username-input", state.username);
+}
+
+export function closeUsernameForm() {
+  closeInlineEditor("me-name", "username-form");
+}
+
+export async function renameUsername(newName) {
+  return guarded(async () => {
+    try {
+      const data = await api("/api/me/username", {
+        method: "PATCH",
+        body: { username: newName },
+      });
+      applyMeData(data);
+      closeUsernameForm();
+      renderAll();
+      toast(`Username set to ${data.username}`);
+      haptic("success");
+    } catch (err) {
+      toast(translateError(err));
+      haptic("error");
+    }
+  });
 }
 
 export async function loadShop() {

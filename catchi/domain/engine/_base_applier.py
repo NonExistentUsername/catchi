@@ -30,9 +30,7 @@ class BaseApplier:
                 short_cat_id(cat_id) if cat_id is not None else "-",
             )
             with contextlib.suppress(Exception):
-                await self._result_bus.publish(
-                    event.request_id, {"error": "internal"}
-                )
+                await self._result_bus.publish(event.request_id, {"error": "internal"})
             raise
 
     async def _handle(self, event):

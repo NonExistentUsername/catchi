@@ -2,14 +2,13 @@ from datetime import datetime, timedelta, timezone
 
 from catchi.domain.breed import BreedType
 from catchi.domain.lifecycle import (
-    LifeStage,
     LifecycleConfig,
+    LifeStage,
     compute_age_seconds,
     compute_life_fraction,
     compute_lifespan_seconds,
     compute_stage,
 )
-
 
 _BORN = datetime(2026, 1, 1, 12, 0, 0, tzinfo=timezone.utc)
 _CONFIG = LifecycleConfig(base_lifespan_days=10.0)  # short for clean math
@@ -70,7 +69,10 @@ def test_compute_stage_progresses_through_all_stages() -> None:
 
 def test_compute_stage_clamps_to_senior_past_lifespan() -> None:
     way_past = _BORN + timedelta(days=100)
-    assert compute_stage(_BORN, BreedType.TURKISH_VAN, way_past, _CONFIG) == LifeStage.SENIOR
+    assert (
+        compute_stage(_BORN, BreedType.TURKISH_VAN, way_past, _CONFIG)
+        == LifeStage.SENIOR
+    )
 
 
 def test_short_lived_breed_reaches_senior_sooner() -> None:

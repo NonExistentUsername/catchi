@@ -1,4 +1,5 @@
 from pydantic import BaseModel, ConfigDict, Field
+
 from catchi.domain.food import FoodType
 
 

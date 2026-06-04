@@ -13,8 +13,8 @@ from catchi.domain.cat import Cat, CatFactory
 from catchi.domain.engine._base_applier import BaseApplier
 from catchi.domain.engine._log_utils import short_cat_id
 from catchi.domain.events import (
-    AdminSilentReadoptRequested,
     AdminSilentReadopted,
+    AdminSilentReadoptRequested,
     AdoptedCat,
     CatAddedToHouse,
     CatRemovedFromHouse,
@@ -160,9 +160,7 @@ class AdminSilentReadoptApplier(BaseApplier):
 
         # When a house is involved, prefer its shard so the readopt's
         # facts land alongside the cat purge events from earlier.
-        shard_anchor = (
-            new_house.house_id if new_house is not None else new_cat.cat_id
-        )
+        shard_anchor = new_house.house_id if new_house is not None else new_cat.cat_id
         shard = compute_shard(shard_anchor, self._num_shards)
 
         # AdoptedCat keeps the new cat replay-able after a snapshot wipe.

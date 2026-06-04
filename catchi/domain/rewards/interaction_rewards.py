@@ -1,4 +1,4 @@
-from catchi.domain.interactions import Pet, Play, Feed, GiveWater, Brush, Interaction
+from catchi.domain.interactions import Brush, Feed, GiveWater, Interaction, Pet, Play
 
 
 def get_success_interaction_reward(interaction: Interaction) -> int:

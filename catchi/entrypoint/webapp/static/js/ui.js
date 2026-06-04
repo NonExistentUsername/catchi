@@ -14,7 +14,14 @@ import {
   STAGE_LABELS,
   STAGE_CLASSES,
 } from "./format.js";
-import { buyItem, selectCat, adopt, loadShop, loadPlanet } from "./actions.js";
+import {
+  buyItem,
+  selectCat,
+  adopt,
+  loadShop,
+  loadPlanet,
+  loadLeaderboard,
+} from "./actions.js";
 
 // Build an element with an optional class and text. Dynamic strings go through
 // `textContent` (never parsed as HTML), so user-controlled values like cat
@@ -208,6 +215,10 @@ export function renderShop(data) {
 }
 
 export function renderMe() {
+  const nameEl = document.getElementById("me-name");
+  if (nameEl && !nameEl.classList.contains("hidden")) {
+    nameEl.textContent = state.username || "Profile";
+  }
   document.getElementById("me-balance").textContent = state.wallet.balance;
   document.getElementById("inv-count").textContent =
     `${state.inventory.items.length}/${state.inventory.max_capacity}`;
@@ -334,6 +345,66 @@ export function renderMemorialList(memorials) {
   }
 }
 
+function lbRow(entry) {
+  const row = el("div", "lb-row" + (entry.is_me ? " me" : ""));
+  row.append(
+    el("span", "lb-rank", `#${entry.rank}`),
+    el("span", "lb-name", entry.is_me ? `${entry.username} (You)` : entry.username),
+    el("span", "lb-level", `Lv ${entry.level}`)
+  );
+  return row;
+}
+
+export function renderLeaderboard(
+  data,
+  { append = false, hasMore = false, seen = null } = {}
+) {
+  const list = document.getElementById("lb-list");
+  if (!list) return;
+  const count = document.getElementById("lb-count");
+  const more = document.getElementById("lb-more");
+  const meBar = document.getElementById("lb-me");
+  const entries = data.entries || [];
+
+  if (!append) {
+    list.innerHTML = "";
+    if (seen) seen.clear();
+  }
+  if (count) count.textContent = data.total ? `${data.total} players` : "";
+
+  if (!append && entries.length === 0) {
+    list.appendChild(el("div", "lb-empty", "No players ranked yet."));
+  }
+  // Skip ids already shown (offset paging over a live ranking can return a row
+  // twice across pages); record what we render so the "you" row isn't duplicated.
+  for (const entry of entries) {
+    if (seen) {
+      if (seen.has(entry.profile_id)) continue;
+      seen.add(entry.profile_id);
+    }
+    list.appendChild(lbRow(entry));
+  }
+  if (more) more.classList.toggle("hidden", !hasMore);
+
+  // Pin the caller's own row only when it hasn't already been rendered anywhere
+  // in the loaded pages.
+  if (meBar) {
+    const meShown = data.me
+      ? seen
+        ? seen.has(data.me.profile_id)
+        : entries.some((e) => e.is_me)
+      : false;
+    if (data.me && !meShown) {
+      meBar.innerHTML = "";
+      meBar.appendChild(lbRow(data.me));
+      meBar.classList.remove("hidden");
+      if (seen) seen.add(data.me.profile_id);
+    } else {
+      meBar.classList.add("hidden");
+    }
+  }
+}
+
 export function renderAll() {
   renderCat();
   renderMe();
@@ -355,6 +426,7 @@ export function switchTab(name) {
   if (name === "cats") renderCatsList();
   if (name === "shop") loadShop();
   if (name === "planet") loadPlanet();
+  if (name === "leaderboard") loadLeaderboard();
   if (name === "me") renderMe();
 }
 

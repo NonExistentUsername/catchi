@@ -159,9 +159,7 @@ async def test_successful_interaction_below_threshold_does_not_level_up(
 
 async def test_failed_interaction_grants_no_xp(leveling_applier, redis) -> None:
     applier, cat, wallet, inventory, profiles_repo, notifications = (
-        await leveling_applier(
-            CatRefusedPetting(happiness_decrease=0.1), starting_xp=0
-        )
+        await leveling_applier(CatRefusedPetting(happiness_decrease=0.1), starting_xp=0)
     )
 
     result = await _queue(redis, applier, cat, wallet, inventory)

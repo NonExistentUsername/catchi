@@ -34,6 +34,7 @@ from pathlib import Path
 
 from catchi.adapters.repositories._atomic_write import atomic_write_text
 from catchi.config import settings
+from catchi.domain.profile import default_username_for
 
 logger = logging.getLogger(__name__)
 
@@ -45,6 +46,20 @@ class MigrationReport:
     houses_migrated: int
     memorial_buckets_migrated: int
     profiles_synthesized: int
+    usernames_backfilled: int
+
+
+def _backfill_username(raw: dict, pid: str) -> bool:
+    """Persist a stable default `username` when absent. Returns True if one was set.
+
+    Once `profile_id` is durable, the username is derived from it deterministically;
+    persisting it here makes the display name durable in cold storage too (visible to
+    `model_dump(exclude_unset=...)` and to the leaderboard rebuild).
+    """
+    if raw.get("username"):
+        return False
+    raw["username"] = default_username_for(uuid.UUID(pid))
+    return True
 
 
 def _read(path: Path) -> dict:
@@ -78,11 +93,13 @@ def migrate_data(
     profiles_migrated = 0
     profiles_already = 0
     synthesized = 0
+    usernames_backfilled = 0
 
     for key, raw in profiles.items():
         if "identities" in raw or "profile_id" in raw:
             pid = str(raw.get("profile_id") or key)
             raw["profile_id"] = pid
+            usernames_backfilled += _backfill_username(raw, pid)
             new_profiles[pid] = raw
             for ident in raw.get("identities", []):
                 if ident.get("provider") == "telegram":
@@ -95,19 +112,19 @@ def migrate_data(
         raw.pop("telegram_id", None)
         raw["profile_id"] = pid
         raw["identities"] = [{"provider": "telegram", "external_id": tg_str}]
+        usernames_backfilled += _backfill_username(raw, pid)
         new_profiles[pid] = raw
         tg_to_pid[tg_str] = pid
         profiles_migrated += 1
 
     def pid_for_telegram(tg_str: str) -> str:
-        nonlocal synthesized
+        nonlocal synthesized, usernames_backfilled
         if tg_str not in tg_to_pid:
             pid = str(uuid.uuid4())
             new_profiles[pid] = {
                 "profile_id": pid,
-                "identities": [
-                    {"provider": "telegram", "external_id": tg_str}
-                ],
+                "username": default_username_for(uuid.UUID(pid)),
+                "identities": [{"provider": "telegram", "external_id": tg_str}],
                 "wallet_id": None,
                 "inventory_id": None,
                 "house_id": None,
@@ -115,6 +132,7 @@ def migrate_data(
             }
             tg_to_pid[tg_str] = pid
             synthesized += 1
+            usernames_backfilled += 1
         return tg_to_pid[tg_str]
 
     houses_migrated = 0
@@ -145,6 +163,7 @@ def migrate_data(
         houses_migrated=houses_migrated,
         memorial_buckets_migrated=buckets_migrated,
         profiles_synthesized=synthesized,
+        usernames_backfilled=usernames_backfilled,
     )
     return new_profiles, houses, new_memorials, report
 
@@ -173,12 +192,13 @@ def main() -> None:
     report = migrate_dir(Path(settings.data_dir))
     logger.info(
         "identity migration complete: profiles_migrated=%d already=%d "
-        "synthesized=%d houses=%d memorial_buckets=%d",
+        "synthesized=%d houses=%d memorial_buckets=%d usernames_backfilled=%d",
         report.profiles_migrated,
         report.profiles_already,
         report.profiles_synthesized,
         report.houses_migrated,
         report.memorial_buckets_migrated,
+        report.usernames_backfilled,
     )
 
 

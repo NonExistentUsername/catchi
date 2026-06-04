@@ -10,7 +10,6 @@ from catchi.domain.engine import HouseCreationApplier
 from catchi.domain.events import HouseCreated, HouseCreationRequested
 from catchi.domain.house import House
 
-
 _NUM_SHARDS = 1
 _PROFILE_ID = uuid.uuid4()
 

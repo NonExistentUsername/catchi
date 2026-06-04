@@ -54,9 +54,7 @@ class LocalFileMemorialRepository(IMemorialRepository):
         bucket = data.get(str(profile_id), [])
         return [CatMemorial(**raw) for raw in bucket]
 
-    async def get(
-        self, profile_id: uuid.UUID, cat_id: uuid.UUID
-    ) -> CatMemorial | None:
+    async def get(self, profile_id: uuid.UUID, cat_id: uuid.UUID) -> CatMemorial | None:
         for memorial in await self.list_for(profile_id):
             if memorial.cat_id == cat_id:
                 return memorial

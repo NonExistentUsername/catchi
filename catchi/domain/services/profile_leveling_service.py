@@ -7,6 +7,7 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 
 from catchi.adapters.event_log import IEventLog, compute_shard
+from catchi.adapters.leaderboard import ILeaderboard
 from catchi.adapters.notification_bus import INotificationBus, LifecycleNotification
 from catchi.adapters.repositories import IProfileRepository
 from catchi.adapters.repositories.houses import IHouseRepository
@@ -55,6 +56,7 @@ class ProfileLevelingService:
         notification_bus: INotificationBus | None = None,
         houses_repository: IHouseRepository | None = None,
         house_hot_state: IHouseHotStateCache | None = None,
+        leaderboard: ILeaderboard | None = None,
     ):
         self._num_shards = num_shards
         self._profiles = profiles_repository
@@ -62,6 +64,7 @@ class ProfileLevelingService:
         self._notification_bus = notification_bus
         self._houses = houses_repository
         self._house_hot_state = house_hot_state
+        self._leaderboard = leaderboard
 
     async def award_experience(
         self,
@@ -88,6 +91,7 @@ class ProfileLevelingService:
         new_profile, levels_gained = profile.gain_experience(amount)
         if new_profile is not profile:
             await self._profiles.save(new_profile)
+            await self._update_leaderboard(new_profile)
 
         if levels_gained > 0:
             await self._emit_level_up(
@@ -105,6 +109,23 @@ class ProfileLevelingService:
             total_xp=new_profile.level.total_xp,
             levels_gained=levels_gained,
         )
+
+    async def _update_leaderboard(self, profile: Profile) -> None:
+        """Reflect the new XP total on the leaderboard (best-effort)."""
+        if self._leaderboard is None:
+            return
+        try:
+            await self._leaderboard.upsert(
+                profile.profile_id,
+                profile.level.total_xp,
+                profile.username,
+            )
+        except Exception:  # noqa: BLE001 — the index must never block the grant
+            logger.warning(
+                "leveling: failed to update leaderboard profile_id=%s",
+                profile.profile_id,
+                exc_info=True,
+            )
 
     async def _emit_level_up(
         self,

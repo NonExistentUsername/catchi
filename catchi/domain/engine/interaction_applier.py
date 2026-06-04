@@ -72,9 +72,7 @@ class InteractionApplier(BaseApplier):
 
         try:
             wallet = await self._wallets_repository.get_by_id(event.wallet_id)
-            inventory = await self._inventories_repository.get_by_id(
-                event.inventory_id
-            )
+            inventory = await self._inventories_repository.get_by_id(event.inventory_id)
         except ValueError as err:
             logger.warning(
                 "applier: missing wallet/inventory request=%s error=%s",

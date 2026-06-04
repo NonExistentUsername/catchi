@@ -7,8 +7,8 @@ from typing import Callable, Literal
 from catchi.domain.cat import Cat
 from catchi.domain.events import CatDied, DomainEvent
 from catchi.domain.lifecycle import (
-    LifeStage,
     LifecycleConfig,
+    LifeStage,
     compute_age_seconds,
     compute_lifespan_seconds,
 )
