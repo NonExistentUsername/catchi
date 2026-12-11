@@ -39,8 +39,6 @@ services:
       WEBAPP_HOST: 0.0.0.0
       WEBAPP_PORT: "8080"
       REDIS_URL: redis://redis:6379/0
-    ports:
-      - "${WEBAPP_PORT:-8080}:8080"
     volumes:
       - app_data:/data
     command: ["python", "-m", "catchi.entrypoint.webapp.main"]
